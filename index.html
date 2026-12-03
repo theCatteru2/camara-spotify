@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cámara de Diputados — Spotify Wrapped (Resultados Electorales)</title>
+  <title>Cámara de Diputados — Spotify Wrapped</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +15,8 @@
         extend: {
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
-            bgMain: '#0b1120',
+            bgMain: '#090e1a',
+            bgSidebar: '#0d1424',
             bgCard: '#111827',
             bgCardHover: '#1a2335',
             borderSubtle: '#1f2937',
@@ -30,13 +31,13 @@
   <style>
     html { scroll-behavior: smooth; }
     body {
-      background-color: #0b1120;
+      background-color: #090e1a;
       color: #f1f5f9;
       font-family: 'Inter', system-ui, sans-serif;
       overflow-x: hidden;
     }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #090e1a; }
     ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #334155; }
 
@@ -59,12 +60,10 @@
 
     /* Donut slice */
     .donut-slice {
-      transition: opacity 0.2s ease, stroke-width 0.2s ease;
+      transition: opacity 0.2s ease;
       cursor: pointer;
     }
-    .donut-slice:hover {
-      opacity: 0.9;
-    }
+    .donut-slice:hover { opacity: 0.88; }
 
     /* Native color input inside dedicated modal */
     #ce-native-color {
@@ -96,425 +95,648 @@
       height: 18px;
       border-radius: 50%;
       background: #ffffff;
-      border: 2px solid #0b1120;
+      border: 2px solid #090e1a;
       cursor: pointer;
       box-shadow: 0 0 6px rgba(0,0,0,0.6);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-electoral/30 selection:text-white">
+<body class="min-h-screen flex flex-col lg:flex-row antialiased selection:bg-electoral/30 selection:text-white">
 
   <!-- ==========================================
-       HEADER / NAVBAR ESTILO RESULTADOS ELECTORALES
+       BACKDROP MÓVIL PARA DRAWER
        ========================================== -->
-  <header class="sticky top-0 z-40 bg-[#0b1120]/95 backdrop-blur-md border-b border-borderSubtle">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- Brand -->
+  <div id="mobile-sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden"></div>
+
+  <!-- ==========================================
+       BARRA LATERAL / MENÚ PRINCIPAL
+       ========================================== -->
+  <aside id="main-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-bgSidebar border-r border-borderSubtle flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+    <!-- Logo / Título -->
+    <div class="h-16 px-5 border-b border-borderSubtle flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-electoral/20 to-spotify/20 border border-white/10 flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6 text-electoral" viewBox="0 0 24 24" fill="currentColor">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-electoral/25 to-spotify/25 border border-white/10 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-electoral" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424c-.18.295-.563.387-.857.207-2.35-1.434-5.305-1.76-8.786-.963-.335.077-.67-.133-.746-.469-.077-.335.132-.67.469-.746 3.809-.87 7.076-.496 9.713 1.115.293.18.386.563.207.856zm1.223-2.723c-.226.367-.706.482-1.072.257-2.687-1.652-6.785-2.131-9.965-1.166-.413.125-.849-.106-.973-.517-.125-.413.108-.848.52-.973 3.632-1.102 8.147-.568 11.234 1.328.366.226.48.707.256 1.071zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71c-.493.15-1.016-.128-1.166-.62-.149-.493.129-1.016.621-1.166 3.532-1.073 9.404-.865 13.115 1.338.445.264.59.838.327 1.282-.264.443-.839.59-1.28.322z"/>
           </svg>
         </div>
         <div class="truncate">
+          <div class="text-sm font-black tracking-tight text-white leading-tight">Diputados <span class="text-electoral">Wrapped</span></div>
+          <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Tablero Electoral</div>
+        </div>
+      </div>
+      <button id="btn-close-drawer" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5">✕</button>
+    </div>
+
+    <!-- Selector Rápido de Elección Activa -->
+    <div class="p-4 border-b border-borderSubtle bg-[#0b1120]/60 shrink-0">
+      <label for="sidebar-election-select" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between mb-1.5">
+        <span>Elección Activa</span>
+        <span id="sidebar-elections-count" class="text-electoral">1 guardada</span>
+      </label>
+      <select id="sidebar-election-select" class="w-full bg-bgCard border border-borderSubtle hover:border-electoral/50 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-electoral transition cursor-pointer"></select>
+      <div id="sidebar-active-subtitle" class="text-[11px] text-slate-400 mt-1.5 truncate"></div>
+    </div>
+
+    <!-- Navegación Principal (4 Secciones) -->
+    <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+      <button class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition bg-electoral/15 text-electoral border border-electoral/30" data-section="dashboard">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+        <span>Cámara y Resultados</span>
+      </button>
+
+      <button class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-white/5 border border-transparent" data-section="editor">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        <span>Editor de Lista</span>
+      </button>
+
+      <button class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-white/5 border border-transparent" data-section="elections">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <span>Elecciones / Resultados</span>
+      </button>
+
+      <button class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-white/5 border border-transparent" data-section="compare">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        <span>Comparar Elecciones</span>
+      </button>
+    </nav>
+
+    <!-- ==========================================
+         DEBAJO DE TODO EL MENÚ PRINCIPAL: DATOS GENERALES
+         ========================================== -->
+    <div class="p-4 border-t border-borderSubtle bg-[#0a0f1c] space-y-2.5 shrink-0">
+      <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-electoral" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+        Datos Generales
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-export-all-json" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-bold bg-bgCard hover:bg-bgCardHover border border-borderSubtle hover:border-electoral/50 text-slate-200 transition" title="Exportar todas las elecciones, colores, fotos y configuraciones">
+          <svg class="w-3.5 h-3.5 text-electoral shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Exportar Todo
+        </button>
+
+        <button id="btn-import-all-json" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-[11px] font-bold bg-bgCard hover:bg-bgCardHover border border-borderSubtle hover:border-spotify/50 text-slate-200 transition" title="Cargar un backup completo (.json)">
+          <svg class="w-3.5 h-3.5 text-spotify shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Cargar Todo
+        </button>
+      </div>
+      <input type="file" id="input-import-all-file" accept=".json,application/json" class="hidden">
+      <input type="file" id="input-import-single-file" accept=".json,application/json" class="hidden">
+
+      <button id="btn-factory-reset" class="w-full py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition">
+        Restaurar de fábrica
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==========================================
+       CONTENEDOR DERECHO (TOPBAR + MAIN)
+       ========================================== -->
+  <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+
+    <!-- TOPBAR -->
+    <header class="sticky top-0 z-30 h-16 bg-[#090e1a]/95 backdrop-blur-md border-b border-borderSubtle px-4 sm:px-6 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="btn-open-drawer" class="lg:hidden p-2 rounded-xl bg-bgCard border border-borderSubtle text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
-              Resultados Electorales <span class="text-electoral">• Wrapped</span>
-            </h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-electoral/15 text-electoral border border-electoral/30">
-              DIPUTADOS
-            </span>
+            <h1 id="topbar-election-name" class="text-sm sm:text-base font-extrabold text-white truncate">Wrapped 2026</h1>
+            <span id="topbar-section-badge" class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-electoral/15 text-electoral border border-electoral/30">Cámara y Resultados</span>
           </div>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Escrutinio Definitivo • Top 20 Spotify Wrapped</p>
+          <p id="topbar-election-sub" class="text-[11px] text-slate-400 truncate hidden sm:block">1 de enero – 15 de noviembre</p>
         </div>
       </div>
 
-      <!-- Actions -->
+      <!-- Spotify Controls -->
       <div class="flex items-center gap-2 shrink-0">
         <button id="btn-spotify-connect" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-spotify hover:bg-spotifyHover text-slate-950 transition shadow-lg shadow-spotify/20">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424c-.18.295-.563.387-.857.207-2.35-1.434-5.305-1.76-8.786-.963-.335.077-.67-.133-.746-.469-.077-.335.132-.67.469-.746 3.809-.87 7.076-.496 9.713 1.115.293.18.386.563.207.856zm1.223-2.723c-.226.367-.706.482-1.072.257-2.687-1.652-6.785-2.131-9.965-1.166-.413.125-.849-.106-.973-.517-.125-.413.108-.848.52-.973 3.632-1.102 8.147-.568 11.234 1.328.366.226.48.707.256 1.071zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71c-.493.15-1.016-.128-1.166-.62-.149-.493.129-1.016.621-1.166 3.532-1.073 9.404-.865 13.115 1.338.445.264.59.838.327 1.282-.264.443-.839.59-1.28.322z"/></svg>
           <span id="spotify-btn-text">Conectar Spotify</span>
         </button>
 
-        <button id="btn-manual-token" title="Ingresar Access Token manual" class="p-2 rounded-xl bg-bgCard hover:bg-bgCardHover border border-borderSubtle text-slate-300 hover:text-white transition text-xs font-semibold flex items-center gap-1.5">
+        <button id="btn-manual-token" title="Token manual de Spotify" class="p-2 rounded-xl bg-bgCard hover:bg-bgCardHover border border-borderSubtle text-slate-300 hover:text-white transition text-xs font-semibold flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
           <span class="hidden md:inline">Token</span>
         </button>
 
         <button id="btn-load-photos" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-electoral hover:bg-sky-300 text-slate-950 transition shadow-lg shadow-electoral/20">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
           <span class="hidden sm:inline">Cargar fotos</span>
         </button>
       </div>
-    </div>
+    </header>
 
-    <!-- Barra de Navegación por Pestañas / Vistas -->
-    <div class="border-t border-borderSubtle bg-[#0d1424]">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto py-2 no-scrollbar">
-        <button class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition bg-electoral/15 text-electoral border border-electoral/30" data-view="all">
-          Vista General
-        </button>
-        <button class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-white/5 border border-transparent" data-view="hemicycle">
-          Hemiciclo (Bancas)
-        </button>
-        <button class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-white/5 border border-transparent" data-view="results">
-          Resultados y Barras
-        </button>
-        <button class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-white/5 border border-transparent" data-view="comparison">
-          Votos vs. Bancas
-        </button>
-        <button class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-white/5 border border-transparent" data-view="editor">
-          Editar Lista
-        </button>
+    <!-- Barra de progreso de carga de fotos -->
+    <div id="photo-progress-bar-wrap" class="hidden bg-bgSidebar border-b border-borderSubtle px-4 sm:px-6 py-2">
+      <div class="flex items-center justify-between text-[11px] text-slate-300 mb-1">
+        <span id="photo-progress-text">Cargando fotos desde Spotify...</span>
+        <span id="photo-progress-pct" class="font-bold text-electoral">0%</span>
+      </div>
+      <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+        <div id="photo-progress-fill" class="h-full bg-gradient-to-r from-spotify to-electoral transition-all duration-200" style="width: 0%"></div>
       </div>
     </div>
-  </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- ====================================================
+           SECCIÓN 1: CÁMARA Y RESULTADOS
+           ==================================================== -->
+      <div id="page-dashboard" class="page-section space-y-6">
+
+        <!-- KPIs -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Reproducciones</span>
+            <strong id="kpi-total-plays" class="text-xl sm:text-2xl font-black text-white mt-1 tabular-nums">0</strong>
+          </div>
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Bloques en Cámara</span>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <strong id="kpi-blocks-in" class="text-xl sm:text-2xl font-black text-spotify tabular-nums">0</strong>
+              <span id="kpi-blocks-total" class="text-xs text-slate-400">/ 20</span>
+            </div>
+          </div>
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Mayoría Absoluta (Quórum)</span>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <strong id="kpi-quorum" class="text-xl sm:text-2xl font-black text-electoral tabular-nums">61</strong>
+              <span class="text-xs text-slate-400">bancas</span>
+            </div>
+          </div>
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Primera Minoría</span>
+            <div class="mt-1 truncate">
+              <strong id="kpi-leader-name" class="text-sm sm:text-base font-black text-white truncate block">—</strong>
+              <span id="kpi-leader-sub" class="text-[11px] text-amber-400 font-semibold">—</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- HEMICICLO + PARÁMETROS -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- Hemiciclo (8 cols) -->
+          <div class="xl:col-span-8 bg-bgCard border border-borderSubtle rounded-2xl p-4 sm:p-6 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                  Hemiciclo de Diputados
+                  <span id="badge-method" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-electoral/15 text-electoral border border-electoral/30">D'Hondt</span>
+                </h2>
+                <p class="text-xs text-slate-400">Tocá un bloque o la leyenda para resaltar o simular coaliciones</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-toggle-coalition" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-borderSubtle bg-[#090e1a] text-slate-300 hover:text-white transition flex items-center gap-1.5">
+                  <span id="coalition-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                  Simulador Quórum
+                </button>
+                <div class="flex items-center rounded-xl overflow-hidden border border-borderSubtle bg-[#090e1a]">
+                  <button id="btn-export-png" class="px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:bg-white/5 hover:text-white transition border-r border-borderSubtle">PNG</button>
+                  <button id="btn-export-svg" class="px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:bg-white/5 hover:text-white transition">SVG</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra de Coalición -->
+            <div id="coalition-bar-container" class="hidden mb-4 p-3.5 rounded-xl bg-[#090e1a] border border-electoral/30 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-white">Coalición:</span>
+                  <span id="coalition-seats-count" class="font-black text-electoral text-sm">0 bancas</span>
+                  <span id="coalition-status-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">SIN QUÓRUM</span>
+                </div>
+                <button id="btn-clear-coalition" class="text-slate-400 hover:text-white underline text-xs">Limpiar coalición</button>
+              </div>
+              <div class="relative h-3 bg-slate-800 rounded-full overflow-hidden">
+                <div id="coalition-progress-fill" class="h-full bg-gradient-to-r from-electoral to-spotify transition-all duration-300" style="width: 0%"></div>
+                <div class="absolute top-0 bottom-0 w-0.5 bg-white/90 z-10" style="left: 50%;" title="Mayoría Absoluta"></div>
+                <div class="absolute top-0 bottom-0 w-0.5 bg-amber-400 z-10" style="left: 66.66%;" title="Dos Tercios (2/3)"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-400">
+                <span>0</span>
+                <span class="text-white/90 font-semibold">Quórum (<span id="bar-quorum-label">61</span>)</span>
+                <span class="text-amber-400 font-semibold">2/3 (<span id="bar-twothirds-label">80</span>)</span>
+                <span id="bar-total-label">120</span>
+              </div>
+            </div>
+
+            <!-- SVG Hemiciclo -->
+            <div class="relative w-full flex items-center justify-center py-1 select-none">
+              <svg id="hemicycle-svg" viewBox="0 0 800 440" class="w-full h-auto max-h-[420px] overflow-visible"></svg>
+            </div>
+
+            <!-- Leyenda -->
+            <div id="hemicycle-legend" class="mt-3 pt-4 border-t border-borderSubtle flex flex-wrap gap-2 justify-center"></div>
+          </div>
+
+          <!-- Parámetros Electorales (4 cols) -->
+          <div class="xl:col-span-4 bg-bgCard border border-borderSubtle rounded-2xl p-5 space-y-5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+              <svg class="w-4 h-4 text-electoral" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+              Reglas Electorales
+            </h3>
+
+            <!-- Piso Electoral -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="input-threshold" class="text-xs font-semibold text-slate-300">Piso Electoral (%)</label>
+                <div class="flex items-center gap-1 bg-[#090e1a] border border-borderSubtle rounded-lg px-2 py-1">
+                  <input type="number" id="input-threshold-num" min="0" max="10" step="0.5" value="2" class="w-12 bg-transparent text-right text-xs font-bold text-amber-400 focus:outline-none">
+                  <span class="text-xs text-slate-400">%</span>
+                </div>
+              </div>
+              <input type="range" id="input-threshold" min="0" max="10" step="0.5" value="2" class="w-full cursor-pointer">
+              <div class="flex justify-between text-[10px] text-slate-500">
+                <span>0%</span>
+                <span class="text-amber-400/90 font-semibold">2% (Wrapped)</span>
+                <span>3% (Arg)</span>
+                <span>10%</span>
+              </div>
+            </div>
+
+            <!-- Total Bancas -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="input-seats" class="text-xs font-semibold text-slate-300">Total de Bancas</label>
+                <input type="number" id="input-seats" min="10" max="500" value="120" class="w-20 bg-[#090e1a] border border-borderSubtle rounded-lg px-2.5 py-1 text-right text-xs font-bold text-white focus:outline-none focus:border-electoral">
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" class="seat-preset-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-[#090e1a] border border-borderSubtle text-slate-300 hover:border-electoral hover:text-white transition" data-seats="50">50</button>
+                <button type="button" class="seat-preset-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-[#090e1a] border border-borderSubtle text-slate-300 hover:border-electoral hover:text-white transition" data-seats="100">100</button>
+                <button type="button" class="seat-preset-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-electoral/20 border border-electoral text-white transition" data-seats="120">120</button>
+                <button type="button" class="seat-preset-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-[#090e1a] border border-borderSubtle text-slate-300 hover:border-electoral hover:text-white transition" data-seats="257">257 🇦🇷</button>
+              </div>
+            </div>
+
+            <!-- Sistema de Reparto -->
+            <div class="space-y-2">
+              <label class="text-xs font-semibold text-slate-300 block">Sistema de Reparto</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btn-sys-dhondt" class="px-3 py-2 rounded-xl text-xs font-bold bg-electoral text-slate-950 border border-electoral transition">D'Hondt</button>
+                <button type="button" id="btn-sys-hare" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#090e1a] text-slate-300 border border-borderSubtle hover:text-white transition">Hare (Resto Mayor)</button>
+              </div>
+            </div>
+
+            <!-- Resumen Votos Válidos -->
+            <div class="p-3.5 rounded-xl bg-[#090e1a] border border-borderSubtle space-y-1.5 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Votos con representación:</span>
+                <strong id="rule-rep-pct" class="text-emerald-400 tabular-nums">0%</strong>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Votos bajo piso:</span>
+                <strong id="rule-wasted-pct" class="text-rose-400 tabular-nums">0%</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RESULTADOS POR AGRUPACIÓN (BARRAS ESTILO RESULTADOS.GOB.AR) -->
+        <section class="bg-bgCard border border-borderSubtle rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-6 border-b border-borderSubtle space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+                  Resultados por Agrupación
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300">resultados.gob.ar</span>
+                </h2>
+                <p class="text-xs text-slate-400">Tocá el círculo de color en cualquier tarjeta para editarlo sin cerrar el selector</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 bg-[#090e1a] p-1 rounded-xl border border-borderSubtle">
+                <button class="res-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-electoral/20 text-electoral" data-filter="all">Todos (<span id="flt-count-all">0</span>)</button>
+                <button class="res-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white" data-filter="in">Entran (<span id="flt-count-in">0</span>)</button>
+                <button class="res-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white" data-filter="out">Bajo piso (<span id="flt-count-out">0</span>)</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/5 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-slate-400 font-semibold">Escala:</span>
+                <div class="inline-flex rounded-lg bg-[#090e1a] border border-borderSubtle p-0.5">
+                  <button class="res-scale-btn px-2.5 py-1 rounded-md font-bold transition bg-white/10 text-white" data-scale="100">Escala 100%</button>
+                  <button class="res-scale-btn px-2.5 py-1 rounded-md font-medium transition text-slate-400 hover:text-white" data-scale="leader">Relativa al puntero</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-slate-400 font-semibold">Base:</span>
+                <div class="inline-flex rounded-lg bg-[#090e1a] border border-borderSubtle p-0.5">
+                  <button class="res-base-btn px-2.5 py-1 rounded-md font-bold transition bg-white/10 text-white" data-base="total">% sobre Total</button>
+                  <button class="res-base-btn px-2.5 py-1 rounded-md font-medium transition text-slate-400 hover:text-white" data-base="valid">% sobre Válidos</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="results-bars-list" class="p-4 sm:p-6 space-y-3"></div>
+        </section>
+
+        <!-- VOTOS VS BANCAS + DONA -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-bgCard border border-borderSubtle rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-6">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">Votos vs. Bancas (Composición 100%)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Efecto del piso electoral y del sistema de reparto sobre la representación</p>
+            </div>
+            <div class="space-y-6">
+              <div class="space-y-2">
+                <div class="flex justify-between items-baseline text-xs">
+                  <span class="font-bold text-slate-200 uppercase tracking-wider">% de Votos (Reproducciones)</span>
+                  <span id="comp-wasted-note" class="text-rose-400 font-semibold"></span>
+                </div>
+                <div id="stacked-bar-votes" class="h-10 w-full rounded-xl overflow-hidden flex bg-slate-800 border border-white/10"></div>
+              </div>
+              <div class="space-y-2">
+                <div class="flex justify-between items-baseline text-xs">
+                  <span class="font-bold text-slate-200 uppercase tracking-wider">% de Bancas en Cámara</span>
+                  <span id="comp-seats-note" class="text-electoral font-semibold"></span>
+                </div>
+                <div id="stacked-bar-seats" class="h-10 w-full rounded-xl overflow-hidden flex bg-slate-800 border border-white/10"></div>
+              </div>
+            </div>
+            <div class="pt-4 border-t border-borderSubtle">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Sobre / Sub-representación (puntos porcentuales)</div>
+              <div id="comp-diff-chips" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-bgCard border border-borderSubtle rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-between space-y-4">
+            <div class="w-full flex items-center justify-between gap-2">
+              <h2 class="text-base font-extrabold text-white">Gráfico de Dona</h2>
+              <div class="inline-flex rounded-lg bg-[#090e1a] border border-borderSubtle p-0.5 text-xs">
+                <button id="donut-mode-votes" class="px-2.5 py-1 rounded-md font-bold bg-electoral/20 text-electoral transition">Por Votos</button>
+                <button id="donut-mode-seats" class="px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white transition">Por Bancas</button>
+              </div>
+            </div>
+            <div class="relative w-56 h-56 flex items-center justify-center">
+              <svg id="donut-svg" viewBox="0 0 220 220" class="w-full h-full -rotate-90"></svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
+                <span id="donut-center-label" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate max-w-[130px]">Total</span>
+                <strong id="donut-center-val" class="text-2xl font-black text-white tabular-nums mt-0.5">100%</strong>
+                <span id="donut-center-sub" class="text-[11px] text-electoral font-semibold truncate max-w-[130px]">Pasá el mouse</span>
+              </div>
+            </div>
+            <div id="donut-legend" class="w-full flex flex-wrap justify-center gap-1.5 text-[11px]"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ====================================================
+           SECCIÓN 2: EDITOR DE LISTA DE ARTISTAS
+           ==================================================== -->
+      <div id="page-editor" class="page-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Formulario Rápido Manual -->
+          <form id="form-quick-add" class="bg-bgCard border border-borderSubtle rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-extrabold text-white">Agregar Artista Manualmente</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+              <div class="sm:col-span-6">
+                <label class="text-[11px] text-slate-400 block mb-1">Nombre del Artista</label>
+                <input type="text" id="quick-name" required placeholder="Ej: Soda Stereo" class="w-full bg-[#090e1a] border border-borderSubtle rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-electoral">
+              </div>
+              <div class="sm:col-span-4">
+                <label class="text-[11px] text-slate-400 block mb-1">Reproducciones</label>
+                <input type="number" id="quick-plays" required min="0" step="0.1" value="100" class="w-full bg-[#090e1a] border border-borderSubtle rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-electoral">
+              </div>
+              <div class="sm:col-span-2">
+                <button type="submit" class="w-full py-2 px-3 rounded-xl bg-electoral hover:bg-sky-300 text-slate-950 font-extrabold text-xs transition">+ Sumar</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Buscador Directo Spotify -->
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-spotify">Buscar y Sumar desde Spotify</h3>
+              <span id="editor-spotify-status" class="text-[10px] text-slate-400">(requiere conexión)</span>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" id="editor-spotify-search" placeholder="Buscar artista en Spotify API..." class="flex-1 bg-[#090e1a] border border-borderSubtle rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-spotify">
+              <button id="btn-editor-spotify-search" class="px-4 py-2 rounded-xl bg-spotify hover:bg-spotifyHover text-slate-950 font-bold text-xs transition">Buscar</button>
+            </div>
+            <div id="editor-spotify-results" class="max-h-40 overflow-y-auto space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Tabla Editable -->
+        <div class="bg-bgCard border border-borderSubtle rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-borderSubtle flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white">Lista de Artistas — <span id="editor-election-title" class="text-electoral">Wrapped 2026</span></h2>
+              <p class="text-xs text-slate-400">Editá nombres, reproducciones (acepta decimales), colores o buscá fotos individuales</p>
+            </div>
+            <button id="btn-sort-plays" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#090e1a] hover:bg-white/5 border border-borderSubtle text-slate-300 transition">
+              Ordenar por Reproducciones ↓
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-borderSubtle text-[11px] uppercase tracking-wider text-slate-400 bg-[#0d1424]">
+                  <th class="py-3 px-3 text-center w-10">#</th>
+                  <th class="py-3 px-3 text-center w-12">Color</th>
+                  <th class="py-3 px-3">Artista / Foto</th>
+                  <th class="py-3 px-3 text-right">Reproducciones</th>
+                  <th class="py-3 px-3 text-right">% Total</th>
+                  <th class="py-3 px-3 text-center">Bancas</th>
+                  <th class="py-3 px-3 text-center">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-editor" class="divide-y divide-white/5 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================
+           SECCIÓN 3: GESTOR DE ELECCIONES / RESULTADOS
+           ==================================================== -->
+      <div id="page-elections" class="page-section hidden space-y-6">
+        <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Gestor de Elecciones y Resultados</h2>
+            <p class="text-xs text-slate-400">Creá distintos años o escenarios (ej. 2025, 2026, 2027), renombralos, seleccionalos o exportalos individualmente</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-import-single-election" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#090e1a] hover:bg-white/5 border border-borderSubtle text-slate-200 transition flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-spotify" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              Importar Lista (.json)
+            </button>
+            <button id="btn-open-new-election" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-electoral hover:bg-sky-300 text-slate-950 transition shadow-lg shadow-electoral/20 flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              Nueva Elección
+            </button>
+          </div>
+        </div>
+
+        <div id="elections-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- ====================================================
+           SECCIÓN 4: COMPARADOR DE ELECCIONES
+           ==================================================== -->
+      <div id="page-compare" class="page-section hidden space-y-6">
+        <!-- Selectores A vs B -->
+        <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">Comparador de Elecciones</h2>
+              <p class="text-xs text-slate-400">Detecta artistas coincidentes por nombre y calcula exactamente cuánto sumaron o perdieron</p>
+            </div>
+            <div id="compare-single-warning" class="hidden">
+              <button id="btn-go-create-election" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition">
+                + Creá o duplicá otra elección para comparar
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-11 gap-3 items-end">
+            <div class="md:col-span-5">
+              <label for="compare-select-a" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Elección A (Base / Anterior)</label>
+              <select id="compare-select-a" class="w-full bg-[#090e1a] border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-electoral"></select>
+            </div>
+            <div class="md:col-span-1 flex justify-center">
+              <button id="btn-swap-compare" title="Intercambiar A y B" class="p-2.5 rounded-xl bg-[#090e1a] hover:bg-electoral/20 border border-borderSubtle hover:border-electoral text-slate-300 hover:text-electoral transition">
+                ⇄
+              </button>
+            </div>
+            <div class="md:col-span-5">
+              <label for="compare-select-b" class="text-[11px] font-bold uppercase tracking-wider text-electoral block mb-1.5">Elección B (Comparada / Nueva)</label>
+              <select id="compare-select-b" class="w-full bg-[#090e1a] border border-electoral/40 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-electoral"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPIs Comparativos -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Reproducciones (A → B)</span>
+            <div id="cmp-kpi-plays" class="text-lg font-black text-white mt-1 tabular-nums">—</div>
+            <div id="cmp-kpi-plays-diff" class="text-xs font-bold mt-0.5">—</div>
+          </div>
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Bloques en Cámara</span>
+            <div id="cmp-kpi-blocks" class="text-lg font-black text-white mt-1 tabular-nums">—</div>
+            <div id="cmp-kpi-blocks-sub" class="text-xs text-slate-400 mt-0.5">—</div>
+          </div>
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Mayor Subida</span>
+            <div id="cmp-kpi-winner" class="text-sm font-black text-white mt-1 truncate">—</div>
+            <div id="cmp-kpi-winner-sub" class="text-xs text-emerald-400 font-bold mt-0.5">—</div>
+          </div>
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-400">Mayor Caída</span>
+            <div id="cmp-kpi-loser" class="text-sm font-black text-white mt-1 truncate">—</div>
+            <div id="cmp-kpi-loser-sub" class="text-xs text-rose-400 font-bold mt-0.5">—</div>
+          </div>
+        </div>
+
+        <!-- Dos Mini-Hemiciclos Lado a Lado -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col items-center">
+            <div class="w-full flex items-center justify-between mb-2">
+              <span id="mini-hemi-title-a" class="text-xs font-extrabold text-slate-200 truncate">Elección A</span>
+              <span id="mini-hemi-seats-a" class="text-[11px] font-bold text-slate-400">0 bancas</span>
+            </div>
+            <svg id="mini-hemi-svg-a" viewBox="0 0 800 440" class="w-full h-auto max-h-[220px]"></svg>
+          </div>
+          <div class="bg-bgCard border border-electoral/30 rounded-2xl p-4 flex flex-col items-center">
+            <div class="w-full flex items-center justify-between mb-2">
+              <span id="mini-hemi-title-b" class="text-xs font-extrabold text-electoral truncate">Elección B</span>
+              <span id="mini-hemi-seats-b" class="text-[11px] font-bold text-slate-400">0 bancas</span>
+            </div>
+            <svg id="mini-hemi-svg-b" viewBox="0 0 800 440" class="w-full h-auto max-h-[220px]"></svg>
+          </div>
+        </div>
+
+        <!-- Gráfico Divergente de Variación (Swing Chart) -->
+        <div class="bg-bgCard border border-borderSubtle rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-white">Gráfico de Variación (Swing Chart)</h3>
+              <p class="text-xs text-slate-400">Verde hacia la derecha = sumó en B • Rojo hacia la izquierda = perdió respecto a A</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-[#090e1a] border border-borderSubtle p-1 text-xs">
+              <button class="swing-metric-btn px-3 py-1 rounded-lg font-bold bg-electoral/20 text-electoral transition" data-metric="seats">Bancas</button>
+              <button class="swing-metric-btn px-3 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition" data-metric="pp">Puntos % (pp)</button>
+              <button class="swing-metric-btn px-3 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition" data-metric="plays">Reproducciones</button>
+            </div>
+          </div>
+          <div id="swing-chart-container" class="space-y-2"></div>
+        </div>
+
+        <!-- Tabla Comparativa Detallada -->
+        <div class="bg-bgCard border border-borderSubtle rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-borderSubtle flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-base font-extrabold text-white">Detalle Comparativo por Artista</h3>
+            <div class="flex flex-wrap gap-1.5 bg-[#090e1a] p-1 rounded-xl border border-borderSubtle text-xs">
+              <button class="cmp-filter-btn px-2.5 py-1 rounded-lg font-bold bg-electoral/20 text-electoral" data-filter="all">Todos</button>
+              <button class="cmp-filter-btn px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white" data-filter="matched">Coincidentes</button>
+              <button class="cmp-filter-btn px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white" data-filter="up">Suben</button>
+              <button class="cmp-filter-btn px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white" data-filter="down">Bajan</button>
+              <button class="cmp-filter-btn px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white" data-filter="new">Nuevos</button>
+              <button class="cmp-filter-btn px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white" data-filter="out">Salen</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-borderSubtle text-[11px] uppercase tracking-wider text-slate-400 bg-[#0d1424]">
+                  <th class="py-3 px-4">Artista</th>
+                  <th class="py-3 px-4 text-center">Estado</th>
+                  <th class="py-3 px-4 text-right">Reprod. (A → B)</th>
+                  <th class="py-3 px-4 text-right">Δ Reprod.</th>
+                  <th class="py-3 px-4 text-right">% (A → B)</th>
+                  <th class="py-3 px-4 text-right">Δ pp</th>
+                  <th class="py-3 px-4 text-right">Bancas (A → B)</th>
+                  <th class="py-3 px-4 text-right">Δ Bancas</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-compare" class="divide-y divide-white/5 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
 
   <!-- ==========================================
-       MAIN CONTENT
+       TOOLTIP FLOTANTE DEL HEMICICLO
        ========================================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-    <!-- CABECERA DE ESCRUTINIO (KPIs estilo resultados.gob.ar) -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-      <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Reproducciones (Votos)</span>
-        <strong id="kpi-total-votes" class="text-xl sm:text-2xl font-black text-white mt-1 tabular-nums">0</strong>
+  <div id="seat-tooltip" class="pointer-events-none fixed z-50 hidden bg-[#0f172a]/95 backdrop-blur-md border border-white/15 rounded-xl p-3 shadow-2xl min-w-[205px] max-w-[260px]">
+    <div class="flex items-center gap-2.5">
+      <div id="tooltip-avatar" class="w-10 h-10 rounded-full shrink-0 overflow-hidden bg-slate-800 flex items-center justify-center text-xs font-bold text-white border border-white/10"></div>
+      <div class="min-w-0">
+        <div id="tooltip-name" class="text-sm font-bold text-white truncate">Artista</div>
+        <div id="tooltip-seat-num" class="text-[11px] text-slate-400">Banca #1</div>
       </div>
-      <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Agrupaciones con Bancas</span>
-        <div class="flex items-baseline gap-1.5 mt-1">
-          <strong id="kpi-blocks-in" class="text-xl sm:text-2xl font-black text-spotify tabular-nums">0</strong>
-          <span id="kpi-blocks-total" class="text-xs text-slate-400">/ 20</span>
-        </div>
+    </div>
+    <div class="mt-2.5 pt-2 border-t border-white/10 grid grid-cols-3 gap-2 text-xs">
+      <div>
+        <span class="text-slate-400 block text-[10px]">Bancas</span>
+        <strong id="tooltip-seats" class="text-white font-bold">0</strong>
       </div>
-      <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Piso Electoral</span>
-        <div class="flex items-baseline gap-1.5 mt-1">
-          <strong id="kpi-threshold" class="text-xl sm:text-2xl font-black text-amber-400 tabular-nums">2,0%</strong>
-          <span class="text-[11px] text-slate-400">mínimo</span>
-        </div>
+      <div>
+        <span class="text-slate-400 block text-[10px]">% Total</span>
+        <strong id="tooltip-pct" class="text-electoral font-bold">0%</strong>
       </div>
-      <div class="bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Mayoría Absoluta</span>
-        <div class="flex items-baseline gap-1.5 mt-1">
-          <strong id="kpi-quorum" class="text-xl sm:text-2xl font-black text-electoral tabular-nums">51</strong>
-          <span class="text-xs text-slate-400">bancas (Quórum)</span>
-        </div>
+      <div>
+        <span class="text-slate-400 block text-[10px]">% Válido</span>
+        <strong id="tooltip-valid" class="text-spotify font-bold">0%</strong>
       </div>
-      <div class="col-span-2 sm:col-span-1 bg-bgCard border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Votos con Representación</span>
-        <div class="flex items-baseline gap-1.5 mt-1">
-          <strong id="kpi-rep-pct" class="text-xl sm:text-2xl font-black text-emerald-400 tabular-nums">0%</strong>
-          <span id="kpi-wasted-pct" class="text-[11px] text-rose-400 truncate">0% bajo piso</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==========================================
-         SECCIÓN 1: HEMICICLO + REGLAS ELECTORALES
-         ========================================== -->
-    <section id="sec-hemicycle" class="view-section grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- HEMICICLO SVG (8 cols) -->
-      <div class="lg:col-span-8 bg-bgCard border border-borderSubtle rounded-2xl p-4 sm:p-6 flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
-              Cámara de Diputados
-              <span id="badge-system" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-electoral/15 text-electoral border border-electoral/30">D'Hondt</span>
-            </h2>
-            <p class="text-xs text-slate-400">Tocá un bloque o la leyenda para simular coaliciones y quórum</p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-toggle-coalition" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-borderSubtle bg-[#0b1120] text-slate-300 hover:text-white transition flex items-center gap-1.5">
-              <span id="coalition-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-              Simulador Quórum
-            </button>
-            <div class="flex items-center rounded-xl overflow-hidden border border-borderSubtle bg-[#0b1120]">
-              <button id="btn-export-png" class="px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:bg-white/5 hover:text-white transition border-r border-borderSubtle" title="Exportar imagen PNG">PNG</button>
-              <button id="btn-export-svg" class="px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:bg-white/5 hover:text-white transition" title="Exportar vector SVG">SVG</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Barra de Coalición / Quórum -->
-        <div id="coalition-bar-container" class="hidden mb-4 p-3.5 rounded-xl bg-[#0b1120] border border-electoral/30 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-white">Coalición:</span>
-              <span id="coalition-seats-count" class="font-black text-electoral text-sm">0 bancas</span>
-              <span id="coalition-status-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">SIN QUÓRUM</span>
-            </div>
-            <button id="btn-clear-coalition" class="text-slate-400 hover:text-white underline text-xs">Limpiar</button>
-          </div>
-          <div class="relative h-3 bg-slate-800 rounded-full overflow-hidden">
-            <div id="coalition-progress-fill" class="h-full bg-gradient-to-r from-electoral to-spotify transition-all duration-300" style="width: 0%"></div>
-            <div class="absolute top-0 bottom-0 w-0.5 bg-white/90 z-10" style="left: 50%;" title="Mayoría Absoluta"></div>
-            <div class="absolute top-0 bottom-0 w-0.5 bg-amber-400 z-10" style="left: 66.66%;" title="Dos Tercios (2/3)"></div>
-          </div>
-          <div class="flex justify-between text-[10px] text-slate-400">
-            <span>0</span>
-            <span class="text-white/90 font-semibold">Quórum (<span id="bar-quorum-label">51</span>)</span>
-            <span class="text-amber-400 font-semibold">2/3 (<span id="bar-twothirds-label">67</span>)</span>
-            <span id="bar-total-label">100</span>
-          </div>
-        </div>
-
-        <!-- SVG Hemiciclo -->
-        <div id="hemicycle-wrapper" class="relative w-full flex items-center justify-center py-1 select-none">
-          <svg id="hemicycle-svg" viewBox="0 0 800 440" class="w-full h-auto max-h-[430px] overflow-visible"></svg>
-
-          <!-- Tooltip Flotante -->
-          <div id="seat-tooltip" class="pointer-events-none fixed z-50 hidden bg-[#0f172a]/95 backdrop-blur-md border border-white/15 rounded-xl p-3 shadow-2xl min-w-[200px] max-w-[260px]">
-            <div class="flex items-center gap-2.5">
-              <div id="tooltip-avatar" class="w-10 h-10 rounded-full shrink-0 overflow-hidden bg-slate-800 flex items-center justify-center text-xs font-bold text-white border border-white/10"></div>
-              <div class="min-w-0">
-                <div id="tooltip-name" class="text-sm font-bold text-white truncate">Artista</div>
-                <div id="tooltip-seat-num" class="text-[11px] text-slate-400">Banca #1</div>
-              </div>
-            </div>
-            <div class="mt-2.5 pt-2 border-t border-white/10 grid grid-cols-2 gap-2 text-xs">
-              <div>
-                <span class="text-slate-400 block text-[10px]">Bancas</span>
-                <strong id="tooltip-seats" class="text-white font-bold">0</strong>
-              </div>
-              <div>
-                <span class="text-slate-400 block text-[10px]">% Votos</span>
-                <strong id="tooltip-pct" class="text-electoral font-bold">0%</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Leyenda Interactiva -->
-        <div id="hemicycle-legend" class="mt-3 pt-4 border-t border-borderSubtle flex flex-wrap gap-2 justify-center"></div>
-      </div>
-
-      <!-- REGLAS ELECTORALES (4 cols) -->
-      <div class="lg:col-span-4 bg-bgCard border border-borderSubtle rounded-2xl p-5 space-y-5">
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-          <svg class="w-4 h-4 text-electoral" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-          Parámetros del Escrutinio
-        </h3>
-
-        <!-- Piso Electoral -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <label for="input-threshold" class="text-xs font-semibold text-slate-300">Piso Electoral (%)</label>
-            <div class="flex items-center gap-1 bg-[#0b1120] border border-borderSubtle rounded-lg px-2 py-1">
-              <input type="number" id="input-threshold-num" min="0" max="10" step="0.5" value="2" class="w-12 bg-transparent text-right text-xs font-bold text-amber-400 focus:outline-none">
-              <span class="text-xs text-slate-400">%</span>
-            </div>
-          </div>
-          <input type="range" id="input-threshold" min="0" max="10" step="0.5" value="2" class="w-full cursor-pointer">
-          <div class="flex justify-between text-[10px] text-slate-500">
-            <span>0%</span>
-            <span class="text-amber-400/90 font-semibold">2% (Wrapped)</span>
-            <span>3% (Arg)</span>
-            <span>10%</span>
-          </div>
-        </div>
-
-        <!-- Total de Bancas -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <label for="input-seats" class="text-xs font-semibold text-slate-300">Total de Bancas</label>
-            <input type="number" id="input-seats" min="10" max="500" value="100" class="w-20 bg-[#0b1120] border border-borderSubtle rounded-lg px-2.5 py-1 text-right text-xs font-bold text-white focus:outline-none focus:border-electoral">
-          </div>
-          <div class="grid grid-cols-4 gap-1.5">
-            <button type="button" class="seat-preset-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-[#0b1120] border border-borderSubtle text-slate-300 hover:border-electoral hover:text-white transition" data-seats="50">50</button>
-            <button type="button" class="seat-preset-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-electoral/20 border border-electoral text-white transition" data-seats="100">100</button>
-            <button type="button" class="seat-preset-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-[#0b1120] border border-borderSubtle text-slate-300 hover:border-electoral hover:text-white transition" data-seats="120">120</button>
-            <button type="button" class="seat-preset-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-[#0b1120] border border-borderSubtle text-slate-300 hover:border-electoral hover:text-white transition" data-seats="257" title="Cámara de Diputados de la Nación Argentina">257 🇦🇷</button>
-          </div>
-        </div>
-
-        <!-- Sistema de Reparto -->
-        <div class="space-y-2">
-          <label class="text-xs font-semibold text-slate-300 block">Sistema de Reparto</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="btn-sys-dhondt" class="px-3 py-2 rounded-xl text-xs font-bold bg-electoral text-slate-950 border border-electoral transition">
-              D'Hondt
-            </button>
-            <button type="button" id="btn-sys-hare" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#0b1120] text-slate-300 border border-borderSubtle hover:text-white transition">
-              Hare (Resto Mayor)
-            </button>
-          </div>
-        </div>
-
-        <!-- Acciones Rápidas -->
-        <div class="pt-3 border-t border-borderSubtle flex flex-col gap-2">
-          <button id="btn-open-add-modal" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-spotify/15 hover:bg-spotify/25 border border-spotify/40 text-spotify transition flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            Agregar Artista (Manual o Spotify)
-          </button>
-          <button id="btn-sort-votes" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-[#0b1120] hover:bg-white/5 border border-borderSubtle text-slate-300 transition">
-            Ordenar por cantidad de votos
-          </button>
-          <button id="btn-reset-defaults" class="w-full py-2 px-3 rounded-xl text-xs font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition">
-            Restaurar Top 20 original
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==========================================
-         SECCIÓN 2: RESULTADOS POR AGRUPACIÓN (BARRAS ESTILO RESULTADOS.GOB.AR)
-         ========================================== -->
-    <section id="sec-results" class="view-section bg-bgCard border border-borderSubtle rounded-2xl overflow-hidden">
-      <div class="p-4 sm:p-6 border-b border-borderSubtle space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
-              Resultados por Agrupación
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300">Gráfico de Barras</span>
-            </h2>
-            <p class="text-xs text-slate-400">Hacé clic en el círculo de color de cualquier tarjeta para editarlo cómodamente</p>
-          </div>
-
-          <!-- Filtros de Agrupaciones -->
-          <div class="flex flex-wrap items-center gap-1.5 bg-[#0b1120] p-1 rounded-xl border border-borderSubtle">
-            <button class="res-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-electoral/20 text-electoral" data-filter="all">
-              Todos (<span id="flt-count-all">20</span>)
-            </button>
-            <button class="res-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white" data-filter="in">
-              Con Bancas (<span id="flt-count-in">0</span>)
-            </button>
-            <button class="res-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white" data-filter="out">
-              Bajo Piso (<span id="flt-count-out">0</span>)
-            </button>
-          </div>
-        </div>
-
-        <!-- Controles de Escala y Base de Porcentaje -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/5 text-xs">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-slate-400 font-semibold">Escala de barra:</span>
-            <div class="inline-flex rounded-lg bg-[#0b1120] border border-borderSubtle p-0.5">
-              <button class="res-scale-btn px-2.5 py-1 rounded-md font-bold transition bg-white/10 text-white" data-scale="100">Proporcional 100%</button>
-              <button class="res-scale-btn px-2.5 py-1 rounded-md font-medium transition text-slate-400 hover:text-white" data-scale="leader">Relativa al puntero</button>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-slate-400 font-semibold">Base porcentual:</span>
-            <div class="inline-flex rounded-lg bg-[#0b1120] border border-borderSubtle p-0.5">
-              <button class="res-base-btn px-2.5 py-1 rounded-md font-bold transition bg-white/10 text-white" data-base="total">% sobre Total</button>
-              <button class="res-base-btn px-2.5 py-1 rounded-md font-medium transition text-slate-400 hover:text-white" data-base="valid">% sobre Votos Válidos</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Lista de Tarjetas con Barras Horizontales -->
-      <div id="results-bars-list" class="p-4 sm:p-6 space-y-3"></div>
-    </section>
-
-    <!-- ==========================================
-         SECCIÓN 3: COMPARATIVA VISUAL (VOTOS VS. BANCAS + DONA)
-         ========================================== -->
-    <section id="sec-comparison" class="view-section grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-      <!-- Barras Apiladas 100% (7 cols) -->
-      <div class="lg:col-span-7 bg-bgCard border border-borderSubtle rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-6">
-        <div>
-          <h2 class="text-lg font-extrabold text-white">Votos vs. Bancas (Composición 100%)</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Compará cómo el piso electoral y el sistema de reparto transforman los votos en representación</p>
-        </div>
-
-        <div class="space-y-6">
-          <!-- Barra 1: Votos -->
-          <div class="space-y-2">
-            <div class="flex justify-between items-baseline text-xs">
-              <span class="font-bold text-slate-200 uppercase tracking-wider">Distribución de Votos (Reproducciones)</span>
-              <span id="comp-wasted-note" class="text-rose-400 font-semibold"></span>
-            </div>
-            <div id="stacked-bar-votes" class="h-10 w-full rounded-xl overflow-hidden flex bg-slate-800 border border-white/10"></div>
-          </div>
-
-          <!-- Barra 2: Bancas -->
-          <div class="space-y-2">
-            <div class="flex justify-between items-baseline text-xs">
-              <span class="font-bold text-slate-200 uppercase tracking-wider">Distribución de Bancas en la Cámara</span>
-              <span id="comp-seats-note" class="text-electoral font-semibold"></span>
-            </div>
-            <div id="stacked-bar-seats" class="h-10 w-full rounded-xl overflow-hidden flex bg-slate-800 border border-white/10"></div>
-          </div>
-        </div>
-
-        <!-- Tabla resumida de sobrerrepresentación / subrepresentación -->
-        <div class="pt-4 border-t border-borderSubtle">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Efecto del reparto en bloques que entran</div>
-          <div id="comp-diff-chips" class="flex flex-wrap gap-2"></div>
-        </div>
-      </div>
-
-      <!-- Gráfico de Dona Interactivo (5 cols) -->
-      <div class="lg:col-span-5 bg-bgCard border border-borderSubtle rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-between space-y-4">
-        <div class="w-full flex items-center justify-between gap-2">
-          <h2 class="text-base font-extrabold text-white">Gráfico de Dona</h2>
-          <div class="inline-flex rounded-lg bg-[#0b1120] border border-borderSubtle p-0.5 text-xs">
-            <button id="donut-mode-votes" class="px-2.5 py-1 rounded-md font-bold bg-electoral/20 text-electoral transition">Por Votos</button>
-            <button id="donut-mode-seats" class="px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white transition">Por Bancas</button>
-          </div>
-        </div>
-
-        <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
-          <svg id="donut-svg" viewBox="0 0 220 220" class="w-full h-full -rotate-90"></svg>
-          <!-- Centro de la Dona -->
-          <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
-            <span id="donut-center-label" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate max-w-[130px]">Total</span>
-            <strong id="donut-center-val" class="text-2xl font-black text-white tabular-nums mt-0.5">100%</strong>
-            <span id="donut-center-sub" class="text-[11px] text-electoral font-semibold truncate max-w-[130px]">Pasá el mouse</span>
-          </div>
-        </div>
-
-        <div id="donut-legend" class="w-full flex flex-wrap justify-center gap-1.5 text-[11px]"></div>
-      </div>
-    </section>
-
-    <!-- ==========================================
-         SECCIÓN 4: GESTOR / EDITOR DE ARTISTAS Y VOTOS
-         ========================================== -->
-    <section id="sec-editor" class="view-section bg-bgCard border border-borderSubtle rounded-2xl overflow-hidden">
-      <div class="p-4 sm:p-5 border-b border-borderSubtle flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-white">Gestor de Artistas y Reproducciones</h2>
-          <p class="text-xs text-slate-400">Editá nombres, votos o colores en vivo. Los cambios se guardan automáticamente.</p>
-        </div>
-        <button id="btn-editor-add" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-spotify hover:bg-spotifyHover text-slate-950 transition">
-          + Agregar Artista
-        </button>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b border-borderSubtle text-[11px] uppercase tracking-wider text-slate-400 bg-[#0d1424]">
-              <th class="py-3 px-4 w-10 text-center">#</th>
-              <th class="py-3 px-4 w-14 text-center">Color</th>
-              <th class="py-3 px-4">Artista / Agrupación</th>
-              <th class="py-3 px-4 text-right">Reproducciones</th>
-              <th class="py-3 px-4 text-right">% Total</th>
-              <th class="py-3 px-4 text-center">Estado / Bancas</th>
-              <th class="py-3 px-4 text-center">Orden / Acción</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-editor" class="divide-y divide-white/5 text-sm"></tbody>
-        </table>
-      </div>
-    </section>
-
-  </main>
+    </div>
+  </div>
 
   <!-- ==========================================
-       MODAL DEDICADO: EDITOR DE COLOR CÓMODO (NO SE CIERRA AL ELEGIR)
+       MODAL DEDICADO: EDITOR DE COLOR FLOTANTE
        ========================================== -->
   <div id="modal-color-editor" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="color-editor-card" class="bg-bgCard border border-white/15 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-      <!-- Header -->
+    <div class="bg-bgCard border border-white/15 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
       <div class="p-4 border-b border-borderSubtle flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div id="ce-preview-dot" class="w-8 h-8 rounded-full border-2 border-white/30 shrink-0 shadow-inner"></div>
@@ -527,17 +749,15 @@
       </div>
 
       <div class="p-5 space-y-5">
-        <!-- 1. Paleta de 24 colores políticos / vibrantes -->
         <div class="space-y-2">
           <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Paleta Rápida (24 colores)</label>
           <div id="ce-palette-grid" class="grid grid-cols-8 gap-2"></div>
         </div>
 
-        <!-- 2. Sliders HSL suaves -->
         <div class="space-y-3 pt-2 border-t border-borderSubtle">
           <div class="space-y-1">
             <div class="flex justify-between text-[11px]">
-              <span class="text-slate-400 font-semibold">Tono (Hue)</span>
+              <span class="text-slate-400 font-semibold">Matiz (H)</span>
               <span id="ce-hue-val" class="text-slate-300 font-mono">0°</span>
             </div>
             <input type="range" id="ce-hue" min="0" max="360" value="0" class="w-full cursor-pointer">
@@ -545,14 +765,14 @@
           <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1">
               <div class="flex justify-between text-[11px]">
-                <span class="text-slate-400 font-semibold">Saturación</span>
+                <span class="text-slate-400 font-semibold">Saturación (S)</span>
                 <span id="ce-sat-val" class="text-slate-300 font-mono">75%</span>
               </div>
               <input type="range" id="ce-sat" min="0" max="100" value="75" class="w-full cursor-pointer">
             </div>
             <div class="space-y-1">
               <div class="flex justify-between text-[11px]">
-                <span class="text-slate-400 font-semibold">Luminosidad</span>
+                <span class="text-slate-400 font-semibold">Luminosidad (L)</span>
                 <span id="ce-lit-val" class="text-slate-300 font-mono">55%</span>
               </div>
               <input type="range" id="ce-lit" min="15" max="85" value="55" class="w-full cursor-pointer">
@@ -560,17 +780,16 @@
           </div>
         </div>
 
-        <!-- 3. Selector Nativo + Input HEX (Contenedor jamás re-renderizado) -->
         <div class="flex items-center justify-between gap-3 pt-2 border-t border-borderSubtle">
           <div class="flex items-center gap-3">
-            <input type="color" id="ce-native-color" value="#38bdf8" title="Selector de color nativo">
+            <input type="color" id="ce-native-color" value="#38bdf8" title="Selector nativo">
             <div>
               <label for="ce-hex-input" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Código HEX</label>
-              <input type="text" id="ce-hex-input" maxlength="7" value="#38BDF8" class="w-24 bg-[#0b1120] border border-borderSubtle rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-white uppercase focus:outline-none focus:border-electoral mt-0.5">
+              <input type="text" id="ce-hex-input" maxlength="7" value="#38BDF8" class="w-24 bg-[#090e1a] border border-borderSubtle rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-white uppercase focus:outline-none focus:border-electoral mt-0.5">
             </div>
           </div>
           <button id="ce-done-btn" class="px-5 py-2.5 rounded-xl bg-electoral hover:bg-sky-300 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-electoral/20">
-            Listo / Aplicar
+            Listo
           </button>
         </div>
       </div>
@@ -578,49 +797,46 @@
   </div>
 
   <!-- ==========================================
-       MODAL: AGREGAR ARTISTA (SPOTIFY O MANUAL)
+       MODAL: NUEVA ELECCIÓN
        ========================================== -->
-  <div id="modal-add-artist" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-bgCard border border-white/15 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl">
+  <div id="modal-new-election" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-bgCard border border-white/15 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
       <div class="p-4 border-b border-borderSubtle flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Agregar Artista a la Cámara</h3>
+        <h3 class="text-base font-extrabold text-white">Crear Nueva Elección</h3>
         <button class="close-modal text-slate-400 hover:text-white p-1">✕</button>
       </div>
-      <div class="p-5 space-y-4">
-        <div class="space-y-2">
-          <label class="text-xs font-bold text-spotify flex items-center gap-1.5">
-            Buscar en Spotify API
-            <span id="spotify-search-status" class="text-[10px] font-normal text-slate-400">(requiere conexión)</span>
-          </label>
-          <div class="flex gap-2">
-            <input type="text" id="spotify-artist-search-input" placeholder="Ej: Soda Stereo, Daft Punk, Ado..." class="flex-1 bg-[#0b1120] border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-spotify">
-            <button id="btn-do-spotify-search" class="px-4 py-2 rounded-xl bg-spotify hover:bg-spotifyHover text-slate-950 font-bold text-xs transition">Buscar</button>
-          </div>
-          <div id="spotify-search-results" class="max-h-48 overflow-y-auto space-y-1.5 mt-2"></div>
+      <form id="form-new-election" class="p-5 space-y-4">
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1">Nombre de la Elección</label>
+          <input type="text" id="new-el-name" required placeholder="Ej: Wrapped 2027, Escenario B..." class="w-full bg-[#090e1a] border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electoral">
         </div>
-
-        <div class="relative flex py-1 items-center">
-          <div class="flex-grow border-t border-borderSubtle"></div>
-          <span class="flex-shrink mx-3 text-[11px] text-slate-500 uppercase">o carga manual</span>
-          <div class="flex-grow border-t border-borderSubtle"></div>
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1">Subtítulo / Período (opcional)</label>
+          <input type="text" id="new-el-sub" placeholder="Ej: 1 de enero – 15 de noviembre" class="w-full bg-[#090e1a] border border-borderSubtle rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-electoral">
         </div>
-
-        <form id="form-add-manual" class="space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="text-xs text-slate-400 block mb-1">Nombre del Artista</label>
-              <input type="text" id="manual-name" required placeholder="Nombre..." class="w-full bg-[#0b1120] border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electoral">
-            </div>
-            <div>
-              <label class="text-xs text-slate-400 block mb-1">Reproducciones (Votos)</label>
-              <input type="number" id="manual-votes" required min="0.1" step="0.1" value="100" class="w-full bg-[#0b1120] border border-borderSubtle rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electoral">
-            </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-300 block mb-1">Bancas totales</label>
+            <input type="number" id="new-el-seats" min="10" max="500" value="120" class="w-full bg-[#090e1a] border border-borderSubtle rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-electoral">
           </div>
-          <div class="flex justify-end pt-2">
-            <button type="submit" class="px-5 py-2 rounded-xl bg-electoral hover:bg-sky-300 text-slate-950 font-extrabold text-xs transition">Agregar Artista</button>
+          <div>
+            <label class="text-xs font-semibold text-slate-300 block mb-1">Piso Electoral (%)</label>
+            <input type="number" id="new-el-threshold" min="0" max="10" step="0.5" value="2" class="w-full bg-[#090e1a] border border-borderSubtle rounded-xl px-3 py-2 text-xs font-bold text-amber-400 focus:outline-none focus:border-electoral">
           </div>
-        </form>
-      </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1.5">Base de artistas</label>
+          <select id="new-el-template" class="w-full bg-[#090e1a] border border-borderSubtle rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-electoral">
+            <option value="empty">Lista vacía (empezar desde cero)</option>
+            <option value="copy-zero">Copiar artistas actuales (con reproducciones en 0)</option>
+            <option value="copy-same">Copiar artistas actuales (con mismas reproducciones)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-electoral hover:bg-sky-300 text-slate-950 transition">Crear y Activar</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -635,9 +851,9 @@
       </div>
       <div class="p-5 space-y-4">
         <p class="text-xs text-slate-400 leading-relaxed">
-          Si estás probando localmente, pegá un <strong>Access Token</strong> de Spotify aquí para cargar las fotos oficiales de los artistas.
+          Pegá un <strong>Access Token</strong> de Spotify para cargar fotos oficiales y buscar artistas en pruebas locales.
         </p>
-        <textarea id="input-manual-token" rows="3" placeholder="Pegá tu Bearer token (BQA...)" class="w-full bg-[#0b1120] border border-borderSubtle rounded-xl p-3 text-xs text-white font-mono focus:outline-none focus:border-spotify"></textarea>
+        <textarea id="input-manual-token" rows="3" placeholder="Pegá tu Bearer token (BQA...)" class="w-full bg-[#090e1a] border border-borderSubtle rounded-xl p-3 text-xs text-white font-mono focus:outline-none focus:border-spotify"></textarea>
         <div class="flex justify-end gap-2">
           <button id="btn-clear-token" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition">Borrar</button>
           <button id="btn-save-manual-token" class="px-4 py-2 rounded-xl bg-spotify hover:bg-spotifyHover text-slate-950 font-bold text-xs transition">Guardar Token</button>
@@ -668,13 +884,11 @@
        ========================================== -->
   <script>
     // ====================================================
-    // 1. CONSTANTES Y DATOS PRECARGADOS DEL WRAPPED
+    // 1. CONSTANTES Y DATOS INICIALES
     // ====================================================
     const SPOTIFY_CLIENT_ID = "9b28d325cf6b49f6b389b6808ca1b7f0";
     const REDIRECT_URI = window.location.origin + window.location.pathname;
-    const STORAGE_KEY_ARTISTS = "wrapped_parliament_artists_v2";
-    const STORAGE_KEY_CONFIG = "wrapped_parliament_config_v2";
-    const STORAGE_KEY_PHOTOS = "wrapped_parliament_spotify_photos_v1";
+    const STORAGE_KEY_V3 = "wrapped_diputados_v3";
 
     const PALETTE_24 = [
       "#ef4444", "#dc2626", "#f97316", "#f59e0b", "#eab308", "#84cc16",
@@ -684,97 +898,148 @@
     ];
 
     const DEFAULT_ARTISTS = [
-      { id: "a1",  name: "麻婆豆腐", votes: 1841.5, color: "#ef4444" },
-      { id: "a2",  name: "El Cuarteto De Nos", votes: 621, color: "#38bdf8" },
-      { id: "a3",  name: "9Lana", votes: 329.1, color: "#a855f7" },
-      { id: "a4",  name: "Ado", votes: 149.5, color: "#2563eb" },
-      { id: "a5",  name: "Stray Kids", votes: 92, color: "#f59e0b" },
-      { id: "a6",  name: "Yupsilon", votes: 92, color: "#10b981" },
-      { id: "a7",  name: "CHANMINA", votes: 43, color: "#ec4899" },
-      { id: "a8",  name: "富田美憂", votes: 40, color: "#6366f1" },
-      { id: "a9",  name: "sekai", votes: 38, color: "#f97316" },
-      { id: "a10", name: "ZAQ", votes: 36, color: "#14b8a6" },
-      { id: "a11", name: "Kenshi Yonezu", votes: 34, color: "#eab308" },
-      { id: "a12", name: "Kanaria", votes: 31, color: "#e11d48" },
-      { id: "a13", name: "konoco", votes: 27, color: "#8b5cf6" },
-      { id: "a14", name: "YOASOBI", votes: 26, color: "#d946ef" },
-      { id: "a15", name: "ロス", votes: 24.5, color: "#84cc16" },
-      { id: "a16", name: "Kotone", votes: 24, color: "#0ea5e9" },
-      { id: "a17", name: "NiziU", votes: 24, color: "#fb7185" },
-      { id: "a18", name: "ニノミヤユイ", votes: 24, color: "#22d3ee" },
-      { id: "a19", name: "レトベア", votes: 23, color: "#facc15" },
-      { id: "a20", name: "ローレライ（歌：水上スイ）", votes: 22, color: "#34d399" }
+      { id: "a1",  name: "麻婆豆腐", plays: 1841.5, color: "#ef4444", imageUrl: "" },
+      { id: "a2",  name: "El Cuarteto De Nos", plays: 621, color: "#38bdf8", imageUrl: "" },
+      { id: "a3",  name: "9Lana", plays: 329.1, color: "#a855f7", imageUrl: "" },
+      { id: "a4",  name: "Ado", plays: 149.5, color: "#2563eb", imageUrl: "" },
+      { id: "a5",  name: "Stray Kids", plays: 92, color: "#f59e0b", imageUrl: "" },
+      { id: "a6",  name: "Yupsilon", plays: 92, color: "#10b981", imageUrl: "" },
+      { id: "a7",  name: "CHANMINA", plays: 43, color: "#ec4899", imageUrl: "" },
+      { id: "a8",  name: "富田美憂", plays: 40, color: "#6366f1", imageUrl: "" },
+      { id: "a9",  name: "sekai", plays: 38, color: "#f97316", imageUrl: "" },
+      { id: "a10", name: "ZAQ", plays: 36, color: "#14b8a6", imageUrl: "" },
+      { id: "a11", name: "Kenshi Yonezu", plays: 34, color: "#eab308", imageUrl: "" },
+      { id: "a12", name: "Kanaria", plays: 31, color: "#e11d48", imageUrl: "" },
+      { id: "a13", name: "konoco", plays: 27, color: "#8b5cf6", imageUrl: "" },
+      { id: "a14", name: "YOASOBI", plays: 26, color: "#d946ef", imageUrl: "" },
+      { id: "a15", name: "ロス", plays: 24.5, color: "#84cc16", imageUrl: "" },
+      { id: "a16", name: "Kotone", plays: 24, color: "#0ea5e9", imageUrl: "" },
+      { id: "a17", name: "NiziU", plays: 24, color: "#fb7185", imageUrl: "" },
+      { id: "a18", name: "ニノミヤユイ", plays: 24, color: "#22d3ee", imageUrl: "" },
+      { id: "a19", name: "レトベア", plays: 23, color: "#facc15", imageUrl: "" },
+      { id: "a20", name: "ローレライ（歌：水上スイ）", plays: 22, color: "#34d399", imageUrl: "" }
     ];
 
+    function createDefaultState() {
+      return {
+        activeElectionId: "el_2026",
+        elections: [
+          {
+            id: "el_2026",
+            name: "Wrapped 2026",
+            subtitle: "1 de enero – 15 de noviembre",
+            createdAt: Date.now(),
+            config: { seats: 120, threshold: 2, method: "dhondt" },
+            artists: JSON.parse(JSON.stringify(DEFAULT_ARTISTS))
+          }
+        ]
+      };
+    }
+
     // ====================================================
-    // 2. ESTADO GLOBAL
+    // 2. ESTADO GLOBAL Y PERSISTENCIA
     // ====================================================
-    let artists = [];
-    let photoCache = {};
+    let appState = createDefaultState();
     let spotifyToken = sessionStorage.getItem("spotify_access_token") || null;
 
-    let config = {
-      threshold: 2.0,
-      totalSeats: 100,
-      system: "dhondt" // "dhondt" | "hare"
-    };
-
     // UI States
-    let activeView = "all";
+    let activeSection = "dashboard";
     let highlightedBlockId = null;
     let coalitionMode = false;
     let coalitionIds = new Set();
-    let resultsFilter = "all";   // "all" | "in" | "out"
-    let resultsScale = "100";    // "100" | "leader"
-    let resultsBase = "total";   // "total" | "valid"
-    let donutMode = "votes";     // "votes" | "seats"
+    let resultsFilter = "all";
+    let resultsScale = "100";
+    let resultsBase = "total";
+    let donutMode = "votes";
     let lastCalc = null;
 
-    // Color Editor State (Dedicated Modal — Never destroyed while open)
+    // Compare States
+    let compareIdA = null;
+    let compareIdB = null;
+    let swingMetric = "seats"; // "seats" | "pp" | "plays"
+    let compareFilter = "all";
+
+    // Color Editor State
     let editingColorArtistId = null;
 
-    // ====================================================
-    // 3. UTILIDADES Y PERSISTENCIA
-    // ====================================================
+    function getActiveElection() {
+      let el = appState.elections.find(e => e.id === appState.activeElectionId);
+      if (!el && appState.elections.length > 0) {
+        el = appState.elections[0];
+        appState.activeElectionId = el.id;
+      }
+      return el;
+    }
+
     function loadState() {
       try {
-        const savedArtists = localStorage.getItem(STORAGE_KEY_ARTISTS);
-        artists = savedArtists ? JSON.parse(savedArtists) : JSON.parse(JSON.stringify(DEFAULT_ARTISTS));
-        const savedConfig = localStorage.getItem(STORAGE_KEY_CONFIG);
-        if (savedConfig) config = { ...config, ...JSON.parse(savedConfig) };
-        const savedPhotos = localStorage.getItem(STORAGE_KEY_PHOTOS);
-        if (savedPhotos) photoCache = JSON.parse(savedPhotos);
+        const rawV3 = localStorage.getItem(STORAGE_KEY_V3);
+        if (rawV3) {
+          const parsed = JSON.parse(rawV3);
+          if (parsed && Array.isArray(parsed.elections) && parsed.elections.length > 0) {
+            appState = parsed;
+            return;
+          }
+        }
+        // Migración limpia desde v2 si existe
+        const oldArtistsRaw = localStorage.getItem("wrapped_parliament_artists_v2");
+        if (oldArtistsRaw) {
+          const oldArtists = JSON.parse(oldArtistsRaw);
+          const oldConfig = JSON.parse(localStorage.getItem("wrapped_parliament_config_v2") || "{}");
+          const oldPhotos = JSON.parse(localStorage.getItem("wrapped_parliament_spotify_photos_v1") || "{}");
+          const migrated = oldArtists.map((a, i) => ({
+            id: a.id || ("a_" + i),
+            name: a.name || "Artista",
+            plays: parseFloat(a.votes ?? a.plays) || 0,
+            color: a.color || PALETTE_24[i % PALETTE_24.length],
+            imageUrl: a.imageUrl || oldPhotos[a.name] || ""
+          }));
+          appState = {
+            activeElectionId: "el_2026",
+            elections: [{
+              id: "el_2026",
+              name: "Wrapped 2026",
+              subtitle: "1 de enero – 15 de noviembre",
+              createdAt: Date.now(),
+              config: {
+                seats: parseInt(oldConfig.totalSeats, 10) || 120,
+                threshold: parseFloat(oldConfig.threshold ?? 2),
+                method: oldConfig.system || "dhondt"
+              },
+              artists: migrated
+            }]
+          };
+          saveState();
+          return;
+        }
       } catch (e) {
-        artists = JSON.parse(JSON.stringify(DEFAULT_ARTISTS));
+        console.error("Error cargando localStorage:", e);
       }
+      appState = createDefaultState();
+      saveState();
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY_ARTISTS, JSON.stringify(artists));
-      localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(config));
-      localStorage.setItem(STORAGE_KEY_PHOTOS, JSON.stringify(photoCache));
+      localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(appState));
     }
 
-    function fmtPct(num) {
-      return num.toFixed(2).replace(".", ",") + "%";
-    }
-
-    function fmtNum(num) {
-      return Number(num).toLocaleString("es-AR", { maximumFractionDigits: 1 });
-    }
+    // ====================================================
+    // 3. UTILIDADES GENERALES
+    // ====================================================
+    function fmtPct(num) { return (Number(num) || 0).toFixed(2).replace(".", ",") + "%"; }
+    function fmtNum(num) { return (Number(num) || 0).toLocaleString("es-AR", { maximumFractionDigits: 1 }); }
+    function normName(str) { return (str || "").trim().toLowerCase(); }
 
     function getInitials(name) {
       const clean = (name || "").trim();
       if (!clean) return "?";
       const parts = clean.split(/\s+/);
-      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-      return clean.slice(0, 2).toUpperCase();
+      return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : clean.slice(0, 2).toUpperCase();
     }
 
     function renderAvatarHTML(artist, sizeClass = "w-10 h-10 text-xs") {
-      const imgUrl = artist.imageUrl || photoCache[artist.name];
-      if (imgUrl) {
-        return `<img src="${imgUrl}" alt="${artist.name}" class="${sizeClass} rounded-full object-cover border border-white/15 shrink-0" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      if (artist.imageUrl) {
+        return `<img src="${artist.imageUrl}" alt="${artist.name}" class="${sizeClass} rounded-full object-cover border border-white/15 shrink-0" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                 <div style="display:none; background-color:${artist.color}33; border-color:${artist.color}; color:#fff;" class="${sizeClass} rounded-full border items-center justify-center font-bold shrink-0">${getInitials(artist.name)}</div>`;
       }
       return `<div style="background-color:${artist.color}33; border-color:${artist.color};" class="${sizeClass} rounded-full border flex items-center justify-center font-bold text-white shrink-0">${getInitials(artist.name)}</div>`;
@@ -810,10 +1075,17 @@
       cancelBtn.onclick = cleanup;
     }
 
-    // Conversión HEX <-> HSL para el Editor de Color
+    function downloadJSON(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
     function hexToHsl(hex) {
       let r = 0, g = 0, b = 0;
-      const clean = hex.replace("#", "");
+      const clean = (hex || "#38bdf8").replace("#", "");
       if (clean.length === 6) {
         r = parseInt(clean.slice(0, 2), 16) / 255;
         g = parseInt(clean.slice(2, 4), 16) / 255;
@@ -846,7 +1118,7 @@
     }
 
     // ====================================================
-    // 4. EDITOR DE COLOR FLOTANTE (SIN RE-RENDERIZAR EL MODAL)
+    // 4. EDITOR DE COLOR FLOTANTE (SIN CIERRE ACCIDENTAL)
     // ====================================================
     function initColorEditor() {
       const grid = document.getElementById("ce-palette-grid");
@@ -868,58 +1140,47 @@
       const hexEl = document.getElementById("ce-hex-input");
 
       const onHslChange = () => {
-        const h = parseInt(hueEl.value, 10);
-        const s = parseInt(satEl.value, 10);
-        const l = parseInt(litEl.value, 10);
+        const h = parseInt(hueEl.value, 10), s = parseInt(satEl.value, 10), l = parseInt(litEl.value, 10);
         document.getElementById("ce-hue-val").textContent = `${h}°`;
         document.getElementById("ce-sat-val").textContent = `${s}%`;
         document.getElementById("ce-lit-val").textContent = `${l}%`;
-        const hex = hslToHex(h, s, l);
-        applyLiveColor(hex, false);
+        applyLiveColor(hslToHex(h, s, l), false);
       };
 
       hueEl.addEventListener("input", onHslChange);
       satEl.addEventListener("input", onHslChange);
       litEl.addEventListener("input", onHslChange);
-
-      nativeEl.addEventListener("input", (e) => {
-        applyLiveColor(e.target.value, true);
-      });
-
+      nativeEl.addEventListener("input", (e) => applyLiveColor(e.target.value, true));
       hexEl.addEventListener("input", (e) => {
         const val = e.target.value.trim();
-        if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
-          applyLiveColor(val, true);
-        }
+        if (/^#[0-9A-Fa-f]{6}$/.test(val)) applyLiveColor(val, true);
       });
 
       const closeEditor = () => {
         document.getElementById("modal-color-editor").classList.add("hidden");
         editingColorArtistId = null;
       };
-
       document.getElementById("ce-done-btn").addEventListener("click", closeEditor);
       document.getElementById("ce-close-x").addEventListener("click", closeEditor);
       document.getElementById("modal-color-editor").addEventListener("click", (e) => {
         if (e.target.id === "modal-color-editor") closeEditor();
       });
       window.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && !document.getElementById("modal-color-editor").classList.contains("hidden")) {
-          closeEditor();
-        }
+        if (e.key === "Escape" && !document.getElementById("modal-color-editor").classList.contains("hidden")) closeEditor();
       });
     }
 
     function openColorEditor(artistId) {
-      const artist = artists.find(a => a.id === artistId);
+      const el = getActiveElection();
+      const artist = el.artists.find(a => a.id === artistId);
       if (!artist) return;
       editingColorArtistId = artistId;
       document.getElementById("ce-artist-name").textContent = artist.name;
-      syncColorEditorControls(artist.color);
+      syncColorControls(artist.color);
       document.getElementById("modal-color-editor").classList.remove("hidden");
     }
 
-    function syncColorEditorControls(hex) {
+    function syncColorControls(hex) {
       document.getElementById("ce-preview-dot").style.backgroundColor = hex;
       document.getElementById("ce-native-color").value = hex;
       document.getElementById("ce-hex-input").value = hex.toUpperCase();
@@ -934,28 +1195,20 @@
 
     function applyLiveColor(hex, syncSliders) {
       if (!editingColorArtistId) return;
-      const artist = artists.find(a => a.id === editingColorArtistId);
+      const el = getActiveElection();
+      const artist = el.artists.find(a => a.id === editingColorArtistId);
       if (!artist) return;
       artist.color = hex;
       document.getElementById("ce-preview-dot").style.backgroundColor = hex;
       document.getElementById("ce-native-color").value = hex;
       document.getElementById("ce-hex-input").value = hex.toUpperCase();
-      if (syncSliders) {
-        const { h, s, l } = hexToHsl(hex);
-        document.getElementById("ce-hue").value = h;
-        document.getElementById("ce-sat").value = s;
-        document.getElementById("ce-lit").value = l;
-        document.getElementById("ce-hue-val").textContent = `${h}°`;
-        document.getElementById("ce-sat-val").textContent = `${s}%`;
-        document.getElementById("ce-lit-val").textContent = `${l}%`;
-      }
+      if (syncSliders) syncColorControls(hex);
       saveState();
-      // Actualiza todos los gráficos y swatches en tiempo real sin tocar el modal
       renderAll();
     }
 
     // ====================================================
-    // 5. INTEGRACIÓN SPOTIFY API (OAUTH PKCE)
+    // 5. SPOTIFY API (OAUTH PKCE)
     // ====================================================
     function generateRandomString(len) {
       const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -987,7 +1240,6 @@
       const code = urlParams.get("code");
       const verifier = sessionStorage.getItem("spotify_verifier");
       if (!code || !verifier) return;
-
       try {
         const res = await fetch("https://accounts.spotify.com/api/token", {
           method: "POST",
@@ -1014,87 +1266,94 @@
     }
 
     function updateSpotifyUI() {
-      const connectBtn = document.getElementById("btn-spotify-connect");
-      const btnText = document.getElementById("spotify-btn-text");
-      const loadPhotosBtn = document.getElementById("btn-load-photos");
-      const searchStatus = document.getElementById("spotify-search-status");
-
+      const btn = document.getElementById("btn-spotify-connect");
+      const txt = document.getElementById("spotify-btn-text");
+      const loadBtn = document.getElementById("btn-load-photos");
+      const edStatus = document.getElementById("editor-spotify-status");
       if (spotifyToken) {
-        btnText.textContent = "Spotify Conectado";
-        connectBtn.classList.remove("bg-spotify", "text-slate-950");
-        connectBtn.classList.add("bg-spotify/20", "text-spotify", "border", "border-spotify/40");
-        loadPhotosBtn.classList.remove("hidden");
-        searchStatus.textContent = "(conectado)";
-        searchStatus.className = "text-[10px] font-semibold text-spotify";
+        txt.textContent = "Spotify Conectado";
+        btn.classList.remove("bg-spotify", "text-slate-950");
+        btn.classList.add("bg-spotify/20", "text-spotify", "border", "border-spotify/40");
+        loadBtn.classList.remove("hidden");
+        edStatus.textContent = "(conectado)";
+        edStatus.className = "text-[10px] font-bold text-spotify";
       } else {
-        btnText.textContent = "Conectar Spotify";
-        connectBtn.classList.add("bg-spotify", "text-slate-950");
-        connectBtn.classList.remove("bg-spotify/20", "text-spotify", "border", "border-spotify/40");
-        loadPhotosBtn.classList.add("hidden");
-        searchStatus.textContent = "(requiere conexión)";
-        searchStatus.className = "text-[10px] font-normal text-slate-400";
+        txt.textContent = "Conectar Spotify";
+        btn.classList.add("bg-spotify", "text-slate-950");
+        btn.classList.remove("bg-spotify/20", "text-spotify", "border", "border-spotify/40");
+        loadBtn.classList.add("hidden");
+        edStatus.textContent = "(requiere conexión)";
+        edStatus.className = "text-[10px] text-slate-400";
       }
+    }
+
+    async function fetchSingleArtistPhoto(artist) {
+      if (!spotifyToken) return showToast("Conectá Spotify o pegá un token primero", "error");
+      try {
+        const res = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(artist.name)}&type=artist&limit=1`, {
+          headers: { Authorization: `Bearer ${spotifyToken}` }
+        });
+        if (res.status === 401) {
+          spotifyToken = null;
+          sessionStorage.removeItem("spotify_access_token");
+          updateSpotifyUI();
+          showToast("Token expirado. Volvé a conectar Spotify.", "error");
+          return false;
+        }
+        if (res.ok) {
+          const data = await res.json();
+          const found = data.artists?.items?.[0];
+          const url = found?.images?.[1]?.url || found?.images?.[0]?.url || "";
+          if (url) {
+            artist.imageUrl = url;
+            return true;
+          }
+        }
+      } catch (e) { console.error(e); }
+      return false;
     }
 
     async function loadAllSpotifyPhotos() {
-      if (!spotifyToken) return showToast("Conectá Spotify o ingresá un token primero", "error");
-      const btn = document.getElementById("btn-load-photos");
-      const origHTML = btn.innerHTML;
-      btn.disabled = true;
+      if (!spotifyToken) return showToast("Conectá Spotify primero", "error");
+      const el = getActiveElection();
+      const targets = el.artists.filter(a => !a.imageUrl);
+      if (targets.length === 0) return showToast("Todos los artistas ya tienen foto", "info");
 
-      const toFetch = artists.filter(a => !a.imageUrl && !photoCache[a.name]);
-      if (toFetch.length === 0) {
-        showToast("Todos los artistas ya tienen foto cargada", "info");
-        btn.disabled = false;
-        return;
-      }
+      const wrap = document.getElementById("photo-progress-bar-wrap");
+      const fill = document.getElementById("photo-progress-fill");
+      const txt = document.getElementById("photo-progress-text");
+      const pctEl = document.getElementById("photo-progress-pct");
+      wrap.classList.remove("hidden");
 
       let loaded = 0;
-      for (let i = 0; i < toFetch.length; i++) {
-        const artist = toFetch[i];
-        btn.innerHTML = `<span class="animate-pulse">Cargando ${i + 1}/${toFetch.length}...</span>`;
-        try {
-          const res = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(artist.name)}&type=artist&limit=1`, {
-            headers: { Authorization: `Bearer ${spotifyToken}` }
-          });
-          if (res.status === 401) {
-            showToast("Token expirado. Volvé a conectar Spotify.", "error");
-            spotifyToken = null;
-            sessionStorage.removeItem("spotify_access_token");
-            updateSpotifyUI();
-            break;
-          }
-          if (res.ok) {
-            const data = await res.json();
-            const found = data.artists?.items?.[0];
-            const imgUrl = found?.images?.[1]?.url || found?.images?.[0]?.url;
-            if (imgUrl) {
-              artist.imageUrl = imgUrl;
-              photoCache[artist.name] = imgUrl;
-              loaded++;
-            }
-          }
-        } catch (e) { console.error(e); }
-        await new Promise(r => setTimeout(r, 200));
+      for (let i = 0; i < targets.length; i++) {
+        const pct = Math.round(((i + 1) / targets.length) * 100);
+        txt.textContent = `Buscando foto de "${targets[i].name}" (${i + 1}/${targets.length})...`;
+        pctEl.textContent = `${pct}%`;
+        fill.style.width = `${pct}%`;
+
+        const ok = await fetchSingleArtistPhoto(targets[i]);
+        if (ok) loaded++;
+        if (!spotifyToken) break;
+        await new Promise(r => setTimeout(r, 180));
       }
 
+      wrap.classList.add("hidden");
       saveState();
       renderAll();
-      btn.innerHTML = origHTML;
-      btn.disabled = false;
-      showToast(`Se cargaron ${loaded} fotos de Spotify`, "success");
+      showToast(`Se cargaron ${loaded} fotos oficiales`, "success");
     }
 
-    async function searchSpotifyArtists(query) {
-      const box = document.getElementById("spotify-search-results");
+    async function searchSpotifyInEditor(query) {
+      const box = document.getElementById("editor-spotify-results");
       if (!spotifyToken) {
-        box.innerHTML = `<p class="text-xs text-amber-400 p-2">Conectá Spotify o pegá un token manual para buscar.</p>`;
+        box.innerHTML = `<p class="text-xs text-amber-400 p-2">Conectá Spotify o ingresá un token manual arriba.</p>`;
         return;
       }
       if (!query.trim()) return;
       box.innerHTML = `<p class="text-xs text-slate-400 p-2">Buscando...</p>`;
       try {
-        const res = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=artist&limit=6`, {
+        const res = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=artist&limit=5`, {
           headers: { Authorization: `Bearer ${spotifyToken}` }
         });
         if (!res.ok) { box.innerHTML = `<p class="text-xs text-rose-400 p-2">Error al consultar Spotify.</p>`; return; }
@@ -1106,24 +1365,25 @@
         items.forEach(item => {
           const img = item.images?.[1]?.url || item.images?.[0]?.url || "";
           const row = document.createElement("div");
-          row.className = "flex items-center justify-between gap-2 p-2 rounded-xl bg-[#0b1120] border border-white/5 hover:border-spotify/40 transition";
+          row.className = "flex items-center justify-between gap-2 p-2 rounded-xl bg-[#090e1a] border border-white/5 hover:border-spotify/40 transition";
           row.innerHTML = `
-            <div class="flex items-center gap-2.5 min-w-0">
-              ${img ? `<img src="${img}" class="w-8 h-8 rounded-full object-cover shrink-0">` : `<div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold">${getInitials(item.name)}</div>`}
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-white truncate">${item.name}</div>
-                <div class="text-[10px] text-slate-400">${(item.followers?.total || 0).toLocaleString("es-AR")} seguidores</div>
-              </div>
+            <div class="flex items-center gap-2 min-w-0">
+              ${img ? `<img src="${img}" class="w-7 h-7 rounded-full object-cover shrink-0">` : `<div class="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-[10px] font-bold">${getInitials(item.name)}</div>`}
+              <span class="text-xs font-bold text-white truncate">${item.name}</span>
             </div>
-            <button class="px-2.5 py-1 rounded-lg bg-spotify hover:bg-spotifyHover text-slate-950 font-bold text-[11px] shrink-0">+ Agregar</button>
+            <button class="px-2.5 py-1 rounded-lg bg-spotify hover:bg-spotifyHover text-slate-950 font-bold text-[11px] shrink-0">+ Sumar</button>
           `;
           row.querySelector("button").addEventListener("click", () => {
-            const hex = PALETTE_24[Math.floor(Math.random() * PALETTE_24.length)];
-            if (img) photoCache[item.name] = img;
-            artists.push({ id: "a_" + Date.now(), name: item.name, votes: 100, color: hex, imageUrl: img });
+            const el = getActiveElection();
+            el.artists.push({
+              id: "a_" + Date.now(),
+              name: item.name,
+              plays: 100,
+              color: PALETTE_24[el.artists.length % PALETTE_24.length],
+              imageUrl: img
+            });
             saveState();
             renderAll();
-            document.getElementById("modal-add-artist").classList.add("hidden");
             showToast(`"${item.name}" agregado`, "success");
           });
           box.appendChild(row);
@@ -1136,42 +1396,43 @@
     // ====================================================
     // 6. MOTOR ELECTORAL (D'HONDT & HARE)
     // ====================================================
-    function calculateParliament() {
-      const totalVotes = artists.reduce((s, a) => s + (parseFloat(a.votes) || 0), 0);
-      const thresholdPct = Math.max(0, Math.min(10, parseFloat(config.threshold) || 0));
-      const totalSeats = Math.max(10, Math.min(500, parseInt(config.totalSeats, 10) || 100));
+    function calculateElection(election) {
+      const cfg = election.config || { seats: 120, threshold: 2, method: "dhondt" };
+      const totalSeats = Math.max(10, Math.min(500, parseInt(cfg.seats, 10) || 120));
+      const thresholdPct = Math.max(0, Math.min(10, parseFloat(cfg.threshold) || 0));
+      const method = cfg.method === "hare" ? "hare" : "dhondt";
 
-      const enriched = artists.map(a => {
-        const votes = parseFloat(a.votes) || 0;
-        const pctTotal = totalVotes > 0 ? (votes / totalVotes) * 100 : 0;
-        const passes = pctTotal >= thresholdPct && votes > 0;
-        return { ...a, votes, pctTotal, pctValid: 0, passes, seats: 0 };
+      const totalPlays = election.artists.reduce((s, a) => s + (parseFloat(a.plays) || 0), 0);
+
+      const enriched = election.artists.map(a => {
+        const plays = parseFloat(a.plays) || 0;
+        const pctTotal = totalPlays > 0 ? (plays / totalPlays) * 100 : 0;
+        const passes = pctTotal >= thresholdPct && plays > 0;
+        return { ...a, plays, pctTotal, pctValid: 0, passes, seats: 0 };
       });
 
-      const eligible = enriched.filter(a => a.passes);
-      const excluded = enriched.filter(a => !a.passes);
-      const validVotes = eligible.reduce((s, a) => s + a.votes, 0);
+      const eligible = enriched.filter(a => a.passes).sort((a, b) => b.plays - a.plays);
+      const excluded = enriched.filter(a => !a.passes).sort((a, b) => b.plays - a.plays);
+      const validPlays = eligible.reduce((s, a) => s + a.plays, 0);
 
-      eligible.forEach(a => {
-        a.pctValid = validVotes > 0 ? (a.votes / validVotes) * 100 : 0;
-      });
+      eligible.forEach(a => { a.pctValid = validPlays > 0 ? (a.plays / validPlays) * 100 : 0; });
 
       if (eligible.length > 0 && totalSeats > 0) {
-        if (config.system === "dhondt") {
-          const quotients = [];
+        if (method === "dhondt") {
+          const q = [];
           eligible.forEach(p => {
-            for (let d = 1; d <= totalSeats; d++) quotients.push({ id: p.id, val: p.votes / d });
+            for (let d = 1; d <= totalSeats; d++) q.push({ id: p.id, val: p.plays / d });
           });
-          quotients.sort((a, b) => b.val - a.val);
-          quotients.slice(0, totalSeats).forEach(w => {
+          q.sort((a, b) => b.val - a.val);
+          q.slice(0, totalSeats).forEach(w => {
             const p = eligible.find(x => x.id === w.id);
             if (p) p.seats++;
           });
         } else {
-          const quota = validVotes / totalSeats;
+          const quota = validPlays / totalSeats;
           let assigned = 0;
           eligible.forEach(p => {
-            const exact = p.votes / quota;
+            const exact = p.plays / quota;
             p.seats = Math.floor(exact);
             p._rem = exact - p.seats;
             assigned += p.seats;
@@ -1181,20 +1442,20 @@
         }
       }
 
-      const wastedVotes = excluded.reduce((s, a) => s + a.votes, 0);
-      const wastedPct = totalVotes > 0 ? (wastedVotes / totalVotes) * 100 : 0;
-      const repPct = totalVotes > 0 ? (validVotes / totalVotes) * 100 : 0;
+      const wastedPlays = excluded.reduce((s, a) => s + a.plays, 0);
+      const wastedPct = totalPlays > 0 ? (wastedPlays / totalPlays) * 100 : 0;
+      const repPct = totalPlays > 0 ? (validPlays / totalPlays) * 100 : 0;
       const quorum = Math.floor(totalSeats / 2) + 1;
       const twoThirds = Math.ceil((totalSeats * 2) / 3);
 
       return {
-        totalVotes, validVotes, totalSeats, thresholdPct, quorum, twoThirds,
-        all: enriched, eligible, excluded, wastedVotes, wastedPct, repPct
+        totalPlays, validPlays, totalSeats, thresholdPct, method, quorum, twoThirds,
+        all: enriched, eligible, excluded, wastedPlays, wastedPct, repPct
       };
     }
 
     // ====================================================
-    // 7. RENDER: HEMICICLO SVG
+    // 7. HEMICICLO SVG (PRINCIPAL Y MINI-HEMICICLOS)
     // ====================================================
     function generateHemicycleSeats(totalSeats) {
       let rows = 5;
@@ -1228,15 +1489,11 @@
       return coords;
     }
 
-    function renderHemicycle(calc) {
-      const svg = document.getElementById("hemicycle-svg");
-      svg.innerHTML = "";
-
+    function renderHemicycleSVG(svgEl, calc, interactive = true) {
+      svgEl.innerHTML = "";
       const coords = generateHemicycleSeats(calc.totalSeats);
       const assignments = [];
-      calc.eligible.forEach(p => {
-        for (let i = 0; i < p.seats; i++) assignments.push(p);
-      });
+      calc.eligible.forEach(p => { for (let i = 0; i < p.seats; i++) assignments.push(p); });
 
       coords.forEach((pt, idx) => {
         const p = assignments[idx];
@@ -1247,38 +1504,43 @@
 
         if (p) {
           circle.setAttribute("fill", p.color);
-          circle.classList.add("seat-circle");
-          if (coalitionMode) {
-            if (coalitionIds.size > 0 && !coalitionIds.has(p.id)) circle.classList.add("seat-dimmed");
-            else if (coalitionIds.has(p.id)) circle.classList.add("seat-highlighted");
-          } else if (highlightedBlockId) {
-            if (highlightedBlockId !== p.id) circle.classList.add("seat-dimmed");
-            else circle.classList.add("seat-highlighted");
+          if (interactive) {
+            circle.classList.add("seat-circle");
+            if (coalitionMode) {
+              if (coalitionIds.size > 0 && !coalitionIds.has(p.id)) circle.classList.add("seat-dimmed");
+              else if (coalitionIds.has(p.id)) circle.classList.add("seat-highlighted");
+            } else if (highlightedBlockId) {
+              if (highlightedBlockId !== p.id) circle.classList.add("seat-dimmed");
+              else circle.classList.add("seat-highlighted");
+            }
+            circle.addEventListener("mouseenter", (e) => showSeatTooltip(e, p, idx + 1, calc));
+            circle.addEventListener("mousemove", moveSeatTooltip);
+            circle.addEventListener("mouseleave", () => document.getElementById("seat-tooltip").classList.add("hidden"));
+            circle.addEventListener("click", () => handleBlockClick(p.id));
           }
-          circle.addEventListener("mouseenter", (e) => showSeatTooltip(e, p, idx + 1));
-          circle.addEventListener("mousemove", moveSeatTooltip);
-          circle.addEventListener("mouseleave", () => document.getElementById("seat-tooltip").classList.add("hidden"));
-          circle.addEventListener("click", () => handleBlockClick(p.id));
         } else {
           circle.setAttribute("fill", "#1e293b");
         }
-        svg.appendChild(circle);
+        svgEl.appendChild(circle);
       });
 
       // Texto central
-      let mainNumber = calc.totalSeats, subLabel = "BANCAS TOTALES", numColor = "#ffffff";
-      if (coalitionMode && coalitionIds.size > 0) {
-        const coalSeats = calc.eligible.filter(p => coalitionIds.has(p.id)).reduce((s, p) => s + p.seats, 0);
-        mainNumber = coalSeats;
-        if (coalSeats >= calc.twoThirds) { subLabel = "MAYORÍA ESPECIAL (2/3)"; numColor = "#fbbf24"; }
-        else if (coalSeats >= calc.quorum) { subLabel = "CON QUÓRUM / MAYORÍA"; numColor = "#1db954"; }
-        else { subLabel = `SIN QUÓRUM (FALTAN ${calc.quorum - coalSeats})`; numColor = "#38bdf8"; }
-      } else if (highlightedBlockId) {
-        const p = calc.eligible.find(x => x.id === highlightedBlockId);
-        if (p) {
-          mainNumber = p.seats;
-          subLabel = p.name.length > 20 ? p.name.slice(0, 18) + "…" : p.name.toUpperCase();
-          numColor = p.color;
+      let mainNumber = calc.totalSeats, subLabel = "BANCAS", numColor = "#ffffff";
+      if (interactive) {
+        subLabel = "BANCAS TOTALES";
+        if (coalitionMode && coalitionIds.size > 0) {
+          const coalSeats = calc.eligible.filter(p => coalitionIds.has(p.id)).reduce((s, p) => s + p.seats, 0);
+          mainNumber = coalSeats;
+          if (coalSeats >= calc.twoThirds) { subLabel = "MAYORÍA ESPECIAL (2/3)"; numColor = "#fbbf24"; }
+          else if (coalSeats >= calc.quorum) { subLabel = "CON QUÓRUM / MAYORÍA"; numColor = "#1db954"; }
+          else { subLabel = `SIN QUÓRUM (FALTAN ${calc.quorum - coalSeats})`; numColor = "#38bdf8"; }
+        } else if (highlightedBlockId) {
+          const p = calc.eligible.find(x => x.id === highlightedBlockId);
+          if (p) {
+            mainNumber = p.seats;
+            subLabel = p.name.length > 20 ? p.name.slice(0, 18) + "…" : p.name.toUpperCase();
+            numColor = p.color;
+          }
         }
       }
 
@@ -1295,31 +1557,18 @@
       txtSub.setAttribute("letter-spacing", "1.5");
       txtSub.textContent = subLabel;
 
-      svg.appendChild(txtNum);
-      svg.appendChild(txtSub);
-
-      // Leyenda
-      const legend = document.getElementById("hemicycle-legend");
-      legend.innerHTML = "";
-      calc.eligible.forEach(p => {
-        const active = coalitionMode ? coalitionIds.has(p.id) : highlightedBlockId === p.id;
-        const chip = document.createElement("button");
-        chip.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition ${
-          active ? "bg-white/15 border-white text-white scale-105" : "bg-[#0b1120] border-borderSubtle text-slate-300 hover:border-white/30"
-        }`;
-        chip.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.color}"></span><span class="max-w-[120px] truncate">${p.name}</span><span class="text-white font-bold">${p.seats}</span>`;
-        chip.addEventListener("click", () => handleBlockClick(p.id));
-        legend.appendChild(chip);
-      });
+      svgEl.appendChild(txtNum);
+      svgEl.appendChild(txtSub);
     }
 
-    function showSeatTooltip(e, p, seatNum) {
+    function showSeatTooltip(e, p, seatNum, calc) {
       const tip = document.getElementById("seat-tooltip");
       document.getElementById("tooltip-avatar").innerHTML = renderAvatarHTML(p, "w-10 h-10 text-xs");
       document.getElementById("tooltip-name").textContent = p.name;
       document.getElementById("tooltip-seat-num").textContent = `Banca #${seatNum}`;
-      document.getElementById("tooltip-seats").textContent = `${p.seats} (${((p.seats / lastCalc.totalSeats) * 100).toFixed(1)}%)`;
+      document.getElementById("tooltip-seats").textContent = p.seats;
       document.getElementById("tooltip-pct").textContent = fmtPct(p.pctTotal);
+      document.getElementById("tooltip-valid").textContent = fmtPct(p.pctValid);
       tip.classList.remove("hidden");
       moveSeatTooltip(e);
     }
@@ -1327,8 +1576,8 @@
     function moveSeatTooltip(e) {
       const tip = document.getElementById("seat-tooltip");
       let left = e.clientX + 16, top = e.clientY + 16;
-      if (left + 250 > window.innerWidth) left = e.clientX - 250;
-      if (top + 120 > window.innerHeight) top = e.clientY - 120;
+      if (left + 260 > window.innerWidth) left = e.clientX - 260;
+      if (top + 130 > window.innerHeight) top = e.clientY - 130;
       tip.style.left = `${left}px`;
       tip.style.top = `${top}px`;
     }
@@ -1340,12 +1589,103 @@
       } else {
         highlightedBlockId = highlightedBlockId === id ? null : id;
       }
-      renderAll();
+      renderDashboard();
     }
 
     // ====================================================
-    // 8. RENDER: RESULTADOS POR AGRUPACIÓN (BARRAS ESTILO ARGENTINA)
+    // 8. RENDER: SECCIÓN 1 (DASHBOARD)
     // ====================================================
+    function renderDashboard() {
+      const el = getActiveElection();
+      const calc = calculateElection(el);
+      lastCalc = calc;
+
+      // Sync inputs de reglas
+      document.getElementById("input-threshold").value = el.config.threshold;
+      document.getElementById("input-threshold-num").value = el.config.threshold;
+      document.getElementById("input-seats").value = el.config.seats;
+      document.getElementById("badge-method").textContent = calc.method === "dhondt" ? "D'Hondt" : "Hare (Resto Mayor)";
+
+      document.querySelectorAll(".seat-preset-btn").forEach(b => {
+        const act = parseInt(b.dataset.seats, 10) === calc.totalSeats;
+        b.className = act
+          ? "seat-preset-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-electoral/20 border border-electoral text-white transition"
+          : "seat-preset-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-[#090e1a] border border-borderSubtle text-slate-300 hover:border-electoral hover:text-white transition";
+      });
+
+      const bDh = document.getElementById("btn-sys-dhondt");
+      const bHa = document.getElementById("btn-sys-hare");
+      bDh.className = calc.method === "dhondt" ? "px-3 py-2 rounded-xl text-xs font-bold bg-electoral text-slate-950 border border-electoral transition" : "px-3 py-2 rounded-xl text-xs font-bold bg-[#090e1a] text-slate-300 border border-borderSubtle hover:text-white transition";
+      bHa.className = calc.method === "hare" ? "px-3 py-2 rounded-xl text-xs font-bold bg-electoral text-slate-950 border border-electoral transition" : "px-3 py-2 rounded-xl text-xs font-bold bg-[#090e1a] text-slate-300 border border-borderSubtle hover:text-white transition";
+
+      // KPIs
+      document.getElementById("kpi-total-plays").textContent = fmtNum(calc.totalPlays);
+      document.getElementById("kpi-blocks-in").textContent = calc.eligible.length;
+      document.getElementById("kpi-blocks-total").textContent = `/ ${el.artists.length}`;
+      document.getElementById("kpi-quorum").textContent = calc.quorum;
+      document.getElementById("rule-rep-pct").textContent = fmtPct(calc.repPct);
+      document.getElementById("rule-wasted-pct").textContent = fmtPct(calc.wastedPct);
+
+      const leader = calc.eligible[0];
+      if (leader) {
+        document.getElementById("kpi-leader-name").textContent = leader.name;
+        document.getElementById("kpi-leader-sub").textContent = `${leader.seats} bancas (${fmtPct(leader.pctTotal)})`;
+      } else {
+        document.getElementById("kpi-leader-name").textContent = "Sin bloques";
+        document.getElementById("kpi-leader-sub").textContent = "—";
+      }
+
+      // Coalición
+      const coalBox = document.getElementById("coalition-bar-container");
+      const coalDot = document.getElementById("coalition-dot");
+      const coalBtn = document.getElementById("btn-toggle-coalition");
+      if (coalitionMode) {
+        coalBox.classList.remove("hidden");
+        coalDot.className = "w-2 h-2 rounded-full bg-spotify animate-pulse";
+        coalBtn.classList.add("border-electoral", "text-white", "bg-electoral/15");
+        const coalSeats = calc.eligible.filter(p => coalitionIds.has(p.id)).reduce((s, p) => s + p.seats, 0);
+        const pct = Math.min(100, (coalSeats / calc.totalSeats) * 100);
+        document.getElementById("coalition-seats-count").textContent = `${coalSeats} / ${calc.totalSeats} (${pct.toFixed(1)}%)`;
+        document.getElementById("coalition-progress-fill").style.width = `${pct}%`;
+        document.getElementById("bar-quorum-label").textContent = calc.quorum;
+        document.getElementById("bar-twothirds-label").textContent = calc.twoThirds;
+        document.getElementById("bar-total-label").textContent = calc.totalSeats;
+        const badge = document.getElementById("coalition-status-badge");
+        if (coalSeats >= calc.twoThirds) {
+          badge.textContent = "MAYORÍA ESPECIAL (2/3)";
+          badge.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+        } else if (coalSeats >= calc.quorum) {
+          badge.textContent = "CON QUÓRUM";
+          badge.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-spotify/20 text-spotify border border-spotify/40";
+        } else {
+          badge.textContent = `SIN QUÓRUM (Faltan ${calc.quorum - coalSeats})`;
+          badge.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300";
+        }
+      } else {
+        coalBox.classList.add("hidden");
+        coalDot.className = "w-2 h-2 rounded-full bg-slate-500";
+        coalBtn.classList.remove("border-electoral", "text-white", "bg-electoral/15");
+      }
+
+      // Hemiciclo + Leyenda
+      renderHemicycleSVG(document.getElementById("hemicycle-svg"), calc, true);
+      const legend = document.getElementById("hemicycle-legend");
+      legend.innerHTML = "";
+      calc.eligible.forEach(p => {
+        const active = coalitionMode ? coalitionIds.has(p.id) : highlightedBlockId === p.id;
+        const chip = document.createElement("button");
+        chip.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition ${
+          active ? "bg-white/15 border-white text-white scale-105" : "bg-[#090e1a] border-borderSubtle text-slate-300 hover:border-white/30"
+        }`;
+        chip.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.color}"></span><span class="max-w-[120px] truncate">${p.name}</span><span class="text-white font-bold">${p.seats}</span>`;
+        chip.addEventListener("click", () => handleBlockClick(p.id));
+        legend.appendChild(chip);
+      });
+
+      renderResultsBars(calc);
+      renderComparisonBarsAndDonut(calc);
+    }
+
     function renderResultsBars(calc) {
       document.getElementById("flt-count-all").textContent = calc.all.length;
       document.getElementById("flt-count-in").textContent = calc.eligible.length;
@@ -1354,15 +1694,12 @@
       let list = [...calc.all];
       if (resultsFilter === "in") list = calc.eligible;
       else if (resultsFilter === "out") list = calc.excluded;
-
-      // Ordenar por votos desc para la vista de resultados
-      list.sort((a, b) => b.votes - a.votes);
+      list.sort((a, b) => b.plays - a.plays);
 
       const container = document.getElementById("results-bars-list");
       container.innerHTML = "";
-
-      if (list.length === 0) {
-        container.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">No hay agrupaciones en esta categoría.</div>`;
+      if (!list.length) {
+        container.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">No hay agrupaciones en esta vista.</div>`;
         return;
       }
 
@@ -1370,25 +1707,18 @@
 
       list.forEach((p, idx) => {
         const displayPct = resultsBase === "valid" ? (p.passes ? p.pctValid : 0) : p.pctTotal;
-        const barWidth = resultsScale === "leader"
-          ? Math.min(100, (displayPct / maxPct) * 100)
-          : Math.min(100, displayPct);
+        const barWidth = resultsScale === "leader" ? Math.min(100, (displayPct / maxPct) * 100) : Math.min(100, displayPct);
 
-        // Posición de la línea punteada del piso electoral
         let thresholdLineLeft = null;
         if (resultsBase === "total" && calc.thresholdPct > 0) {
-          thresholdLineLeft = resultsScale === "leader"
-            ? Math.min(98, (calc.thresholdPct / maxPct) * 100)
-            : calc.thresholdPct;
+          thresholdLineLeft = resultsScale === "leader" ? Math.min(98, (calc.thresholdPct / maxPct) * 100) : calc.thresholdPct;
         }
 
         const card = document.createElement("div");
-        card.className = `relative rounded-xl bg-[#0b1120] border transition overflow-hidden ${
+        card.className = `relative rounded-xl bg-[#090e1a] border transition overflow-hidden ${
           p.passes ? "border-borderSubtle hover:border-white/20" : "border-white/5 opacity-80 hover:opacity-100"
         }`;
-
         card.innerHTML = `
-          <!-- Barra lateral de color -->
           <div class="absolute left-0 top-0 bottom-0 w-1.5" style="background:${p.color}"></div>
           <div class="pl-5 pr-4 py-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1404,7 +1734,7 @@
                     }
                   </div>
                   <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2">
-                    <span>${fmtNum(p.votes)} reproducciones</span>
+                    <span>${fmtNum(p.plays)} reproducciones</span>
                     <button class="open-color-btn inline-flex items-center gap-1 text-[10px] font-semibold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 px-2 py-0.5 rounded-md transition" title="Cambiar color">
                       <span class="w-2.5 h-2.5 rounded-full border border-white/30" style="background:${p.color}"></span>
                       Color
@@ -1412,39 +1742,25 @@
                   </div>
                 </div>
               </div>
-
-              <!-- Porcentaje grande estilo resultados.gob.ar -->
               <div class="text-right shrink-0">
                 <div class="text-xl sm:text-2xl font-black tracking-tight tabular-nums ${p.passes ? "text-white" : "text-slate-400"}">
                   ${resultsBase === "valid" && !p.passes ? "—" : fmtPct(displayPct)}
                 </div>
-                <div class="text-[10px] text-slate-500 font-semibold uppercase">
-                  ${resultsBase === "valid" ? "s/ válidos" : "s/ total"}
-                </div>
+                <div class="text-[10px] text-slate-500 font-semibold uppercase">${resultsBase === "valid" ? "s/ válidos" : "s/ total"}</div>
               </div>
             </div>
-
-            <!-- Barra de porcentaje horizontal animada -->
             <div class="relative h-3.5 w-full bg-slate-800/80 rounded-full overflow-hidden">
               <div class="h-full rounded-full transition-all duration-500 ease-out" style="width: ${barWidth.toFixed(2)}%; background: ${p.color};"></div>
-              ${thresholdLineLeft !== null
-                ? `<div class="absolute top-0 bottom-0 border-l-2 border-dashed border-amber-400/90 z-10 pointer-events-none" style="left: ${thresholdLineLeft.toFixed(2)}%;" title="Piso electoral: ${calc.thresholdPct}%"></div>`
-                : ""
-              }
+              ${thresholdLineLeft !== null ? `<div class="absolute top-0 bottom-0 border-l-2 border-dashed border-amber-400/90 z-10 pointer-events-none" style="left: ${thresholdLineLeft.toFixed(2)}%;" title="Piso electoral: ${calc.thresholdPct}%"></div>` : ""}
             </div>
           </div>
         `;
-
         card.querySelector(".open-color-btn").addEventListener("click", () => openColorEditor(p.id));
         container.appendChild(card);
       });
     }
 
-    // ====================================================
-    // 9. RENDER: VOTOS VS. BANCAS (BARRAS APILADAS + DONA)
-    // ====================================================
-    function renderComparison(calc) {
-      // Barras apiladas 100%
+    function renderComparisonBarsAndDonut(calc) {
       const barVotes = document.getElementById("stacked-bar-votes");
       const barSeats = document.getElementById("stacked-bar-seats");
       barVotes.innerHTML = "";
@@ -1453,7 +1769,6 @@
       document.getElementById("comp-wasted-note").textContent = `${fmtPct(calc.wastedPct)} sin representación`;
       document.getElementById("comp-seats-note").textContent = `${calc.totalSeats} bancas totales`;
 
-      // Votos: bloques que entran + resto bajo piso
       calc.eligible.forEach(p => {
         const seg = document.createElement("div");
         seg.style.width = `${p.pctTotal}%`;
@@ -1465,15 +1780,14 @@
       });
 
       if (calc.wastedPct > 0) {
-        const wastedSeg = document.createElement("div");
-        wastedSeg.style.width = `${calc.wastedPct}%`;
-        wastedSeg.className = "h-full bg-slate-700/80 flex items-center justify-center text-[10px] font-bold text-slate-300 overflow-hidden";
-        wastedSeg.title = `Bajo piso (< ${calc.thresholdPct}%): ${fmtPct(calc.wastedPct)}`;
-        if (calc.wastedPct >= 7) wastedSeg.textContent = `${Math.round(calc.wastedPct)}%`;
-        barVotes.appendChild(wastedSeg);
+        const wSeg = document.createElement("div");
+        wSeg.style.width = `${calc.wastedPct}%`;
+        wSeg.className = "h-full bg-slate-700/80 flex items-center justify-center text-[10px] font-bold text-slate-300 overflow-hidden";
+        wSeg.title = `Bajo piso: ${fmtPct(calc.wastedPct)}`;
+        if (calc.wastedPct >= 7) wSeg.textContent = `${Math.round(calc.wastedPct)}%`;
+        barVotes.appendChild(wSeg);
       }
 
-      // Bancas
       calc.eligible.forEach(p => {
         const seatPct = (p.seats / calc.totalSeats) * 100;
         const seg = document.createElement("div");
@@ -1485,24 +1799,17 @@
         barSeats.appendChild(seg);
       });
 
-      // Chips de diferencia (Bonus por piso + D'Hondt)
       const diffBox = document.getElementById("comp-diff-chips");
       diffBox.innerHTML = "";
       calc.eligible.forEach(p => {
         const seatPct = (p.seats / calc.totalSeats) * 100;
         const diff = seatPct - p.pctTotal;
-        const sign = diff >= 0 ? "+" : "";
         const chip = document.createElement("div");
-        chip.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0b1120] border border-borderSubtle text-xs";
-        chip.innerHTML = `
-          <span class="w-2 h-2 rounded-full" style="background:${p.color}"></span>
-          <span class="font-semibold text-slate-200 max-w-[110px] truncate">${p.name}</span>
-          <span class="font-bold tabular-nums ${diff >= 0 ? "text-emerald-400" : "text-rose-400"}">${sign}${diff.toFixed(1)} pp</span>
-        `;
+        chip.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#090e1a] border border-borderSubtle text-xs";
+        chip.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${p.color}"></span><span class="font-semibold text-slate-200 max-w-[110px] truncate">${p.name}</span><span class="font-bold tabular-nums ${diff >= 0 ? "text-emerald-400" : "text-rose-400"}">${diff >= 0 ? "+" : ""}${diff.toFixed(1)} pp</span>`;
         diffBox.appendChild(chip);
       });
 
-      // Gráfico de Dona SVG
       renderDonut(calc);
     }
 
@@ -1512,37 +1819,30 @@
       svg.innerHTML = "";
       legend.innerHTML = "";
 
-      const r = 82;
-      const circumference = 2 * Math.PI * r;
+      const r = 82, circ = 2 * Math.PI * r;
       let items = [];
-
       if (donutMode === "votes") {
-        items = calc.eligible.map(p => ({ name: p.name, color: p.color, pct: p.pctTotal, sub: `${fmtNum(p.votes)} reprod.` }));
-        if (calc.wastedPct > 0) {
-          items.push({ name: "Bajo Piso", color: "#475569", pct: calc.wastedPct, sub: `${fmtNum(calc.wastedVotes)} reprod.` });
-        }
+        items = calc.eligible.map(p => ({ name: p.name, color: p.color, pct: p.pctTotal, sub: `${fmtNum(p.plays)} reprod.` }));
+        if (calc.wastedPct > 0) items.push({ name: "Bajo Piso", color: "#475569", pct: calc.wastedPct, sub: `${fmtNum(calc.wastedPlays)} reprod.` });
       } else {
         items = calc.eligible.map(p => ({ name: p.name, color: p.color, pct: (p.seats / calc.totalSeats) * 100, sub: `${p.seats} bancas` }));
       }
 
       const resetCenter = () => {
         document.getElementById("donut-center-label").textContent = donutMode === "votes" ? "Votos Totales" : "Bancas Totales";
-        document.getElementById("donut-center-val").textContent = donutMode === "votes" ? fmtNum(calc.totalVotes) : calc.totalSeats;
+        document.getElementById("donut-center-val").textContent = donutMode === "votes" ? fmtNum(calc.totalPlays) : calc.totalSeats;
         document.getElementById("donut-center-sub").textContent = "Pasá el mouse";
       };
       resetCenter();
 
       let offset = 0;
       items.forEach(item => {
-        const dash = (item.pct / 100) * circumference;
+        const dash = (item.pct / 100) * circ;
         const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        circle.setAttribute("cx", "110");
-        circle.setAttribute("cy", "110");
-        circle.setAttribute("r", r);
-        circle.setAttribute("fill", "transparent");
-        circle.setAttribute("stroke", item.color);
+        circle.setAttribute("cx", "110"); circle.setAttribute("cy", "110"); circle.setAttribute("r", r);
+        circle.setAttribute("fill", "transparent"); circle.setAttribute("stroke", item.color);
         circle.setAttribute("stroke-width", "26");
-        circle.setAttribute("stroke-dasharray", `${dash} ${circumference - dash}`);
+        circle.setAttribute("stroke-dasharray", `${dash} ${circ - dash}`);
         circle.setAttribute("stroke-dashoffset", -offset);
         circle.classList.add("donut-slice");
 
@@ -1551,15 +1851,13 @@
           document.getElementById("donut-center-val").textContent = fmtPct(item.pct);
           document.getElementById("donut-center-sub").textContent = item.sub;
         };
-
         circle.addEventListener("mouseenter", onEnter);
         circle.addEventListener("mouseleave", resetCenter);
         svg.appendChild(circle);
         offset += dash;
 
-        // Leyenda
         const leg = document.createElement("span");
-        leg.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0b1120] border border-borderSubtle text-slate-300 cursor-pointer hover:border-white/30";
+        leg.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#090e1a] border border-borderSubtle text-slate-300 cursor-pointer hover:border-white/30";
         leg.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${item.color}"></span><span class="max-w-[90px] truncate">${item.name}</span>`;
         leg.addEventListener("mouseenter", onEnter);
         leg.addEventListener("mouseleave", resetCenter);
@@ -1568,157 +1866,456 @@
     }
 
     // ====================================================
-    // 10. RENDER: TABLA EDITORA DE ARTISTAS
+    // 9. RENDER: SECCIÓN 2 (EDITOR DE LISTA)
     // ====================================================
-    function renderEditorTable(calc) {
+    function renderEditorPage() {
+      const el = getActiveElection();
+      const calc = calculateElection(el);
+      document.getElementById("editor-election-title").textContent = el.name;
+
       const tbody = document.getElementById("tbody-editor");
       tbody.innerHTML = "";
+
+      if (calc.all.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">Esta elección no tiene artistas todavía. Agregá uno arriba.</td></tr>`;
+        return;
+      }
 
       calc.all.forEach((p, idx) => {
         const tr = document.createElement("tr");
         tr.className = "hover:bg-white/[0.02] transition";
         tr.innerHTML = `
-          <td class="py-2.5 px-4 text-center text-xs font-bold text-slate-500">${idx + 1}</td>
-          <td class="py-2.5 px-4 text-center">
-            <button class="open-color-btn w-7 h-7 rounded-full border-2 border-white/25 hover:scale-110 transition shadow-sm mx-auto block" style="background:${p.color}" title="Abrir editor de color"></button>
+          <td class="py-2.5 px-3 text-center font-bold text-slate-500">${idx + 1}</td>
+          <td class="py-2.5 px-3 text-center">
+            <button class="open-color-btn w-7 h-7 rounded-full border-2 border-white/25 hover:scale-110 transition mx-auto block" style="background:${p.color}" title="Editar color"></button>
           </td>
-          <td class="py-2.5 px-4">
+          <td class="py-2.5 px-3">
             <div class="flex items-center gap-2.5">
               ${renderAvatarHTML(p, "w-8 h-8 text-[11px]")}
-              <input type="text" value="${p.name.replace(/"/g, '&quot;')}" class="name-input bg-transparent hover:bg-[#0b1120] focus:bg-[#0b1120] border border-transparent focus:border-electoral rounded-lg px-2 py-1 text-xs sm:text-sm font-bold text-white w-full max-w-[200px] focus:outline-none">
+              <div class="flex-1 min-w-0 space-y-1">
+                <input type="text" value="${p.name.replace(/"/g, '&quot;')}" class="name-input bg-transparent hover:bg-[#090e1a] focus:bg-[#090e1a] border border-transparent focus:border-electoral rounded-lg px-2 py-1 text-xs font-bold text-white w-full max-w-[200px] focus:outline-none">
+              </div>
             </div>
           </td>
-          <td class="py-2.5 px-4 text-right">
-            <input type="number" step="0.1" min="0" value="${p.votes}" class="vote-input w-24 bg-[#0b1120] border border-borderSubtle rounded-lg px-2 py-1 text-right text-xs font-bold text-white focus:outline-none focus:border-electoral tabular-nums">
+          <td class="py-2.5 px-3 text-right">
+            <input type="number" step="0.1" min="0" value="${p.plays}" class="plays-input w-24 bg-[#090e1a] border border-borderSubtle rounded-lg px-2 py-1 text-right text-xs font-bold text-white focus:outline-none focus:border-electoral tabular-nums">
           </td>
-          <td class="py-2.5 px-4 text-right text-xs font-semibold text-slate-300 tabular-nums">${fmtPct(p.pctTotal)}</td>
-          <td class="py-2.5 px-4 text-center">
+          <td class="py-2.5 px-3 text-right font-semibold text-slate-300 tabular-nums">${fmtPct(p.pctTotal)}</td>
+          <td class="py-2.5 px-3 text-center">
             ${p.passes
-              ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-spotify/15 text-spotify border border-spotify/30">${p.seats} bancas</span>`
-              : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400">Bajo piso</span>`
+              ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-spotify/15 text-spotify border border-spotify/30">${p.seats}</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-400">Bajo piso</span>`
             }
           </td>
-          <td class="py-2.5 px-4">
+          <td class="py-2.5 px-3">
             <div class="flex items-center justify-center gap-1">
-              <button class="move-up-btn p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition" title="Subir">↑</button>
-              <button class="move-down-btn p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition" title="Bajar">↓</button>
-              <button class="delete-btn p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition" title="Eliminar">✕</button>
+              <button class="fetch-photo-btn p-1.5 rounded-lg hover:bg-spotify/20 text-slate-400 hover:text-spotify transition" title="Buscar foto en Spotify">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </button>
+              <button class="delete-artist-btn p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition" title="Eliminar">✕</button>
             </div>
           </td>
         `;
 
         tr.querySelector(".open-color-btn").addEventListener("click", () => openColorEditor(p.id));
         tr.querySelector(".name-input").addEventListener("change", (e) => {
-          const t = artists.find(a => a.id === p.id);
-          if (t && e.target.value.trim()) { t.name = e.target.value.trim(); saveState(); renderAll(); }
+          const target = el.artists.find(a => a.id === p.id);
+          if (target && e.target.value.trim()) { target.name = e.target.value.trim(); saveState(); renderAll(); }
         });
-        tr.querySelector(".vote-input").addEventListener("change", (e) => {
-          const t = artists.find(a => a.id === p.id);
-          if (t) { t.votes = Math.max(0, parseFloat(e.target.value) || 0); saveState(); renderAll(); }
+        tr.querySelector(".plays-input").addEventListener("change", (e) => {
+          const target = el.artists.find(a => a.id === p.id);
+          if (target) { target.plays = Math.max(0, parseFloat(e.target.value) || 0); saveState(); renderAll(); }
         });
-        tr.querySelector(".move-up-btn").addEventListener("click", () => moveArtist(p.id, -1));
-        tr.querySelector(".move-down-btn").addEventListener("click", () => moveArtist(p.id, 1));
-        tr.querySelector(".delete-btn").addEventListener("click", () => deleteArtist(p.id));
-
+        tr.querySelector(".fetch-photo-btn").addEventListener("click", async () => {
+          const target = el.artists.find(a => a.id === p.id);
+          if (!target) return;
+          const ok = await fetchSingleArtistPhoto(target);
+          if (ok) { saveState(); renderAll(); showToast(`Foto cargada para "${target.name}"`, "success"); }
+        });
+        tr.querySelector(".delete-artist-btn").addEventListener("click", () => {
+          showConfirm("Eliminar Artista", `¿Eliminar a "${p.name}" de "${el.name}"?`, () => {
+            el.artists = el.artists.filter(a => a.id !== p.id);
+            saveState(); renderAll(); showToast(`"${p.name}" eliminado`, "info");
+          });
+        });
         tbody.appendChild(tr);
       });
     }
 
-    function moveArtist(id, dir) {
-      const idx = artists.findIndex(a => a.id === id);
-      const next = idx + dir;
-      if (idx === -1 || next < 0 || next >= artists.length) return;
-      const [item] = artists.splice(idx, 1);
-      artists.splice(next, 0, item);
-      saveState();
-      renderAll();
-    }
+    // ====================================================
+    // 10. RENDER: SECCIÓN 3 (GESTOR DE ELECCIONES)
+    // ====================================================
+    function renderElectionsPage() {
+      const grid = document.getElementById("elections-grid");
+      grid.innerHTML = "";
 
-    function deleteArtist(id) {
-      const a = artists.find(x => x.id === id);
-      if (!a) return;
-      showConfirm("Eliminar Artista", `¿Querés eliminar a "${a.name}" de la cámara?`, () => {
-        artists = artists.filter(x => x.id !== id);
-        coalitionIds.delete(id);
-        if (highlightedBlockId === id) highlightedBlockId = null;
-        saveState();
-        renderAll();
-        showToast(`"${a.name}" eliminado`, "info");
+      appState.elections.forEach(el => {
+        const isActive = el.id === appState.activeElectionId;
+        const calc = calculateElection(el);
+
+        const card = document.createElement("div");
+        card.className = `bg-bgCard rounded-2xl p-5 border transition flex flex-col justify-between gap-4 ${
+          isActive ? "border-electoral shadow-lg shadow-electoral/10" : "border-borderSubtle hover:border-white/20"
+        }`;
+
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex-1 min-w-0 space-y-1">
+                <div class="flex items-center gap-2">
+                  <input type="text" value="${el.name.replace(/"/g, '&quot;')}" class="el-name-input bg-transparent hover:bg-[#090e1a] focus:bg-[#090e1a] border border-transparent focus:border-electoral rounded-lg px-2 py-0.5 text-base font-extrabold text-white w-full focus:outline-none" title="Hacé clic para renombrar">
+                  ${isActive ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-electoral text-slate-950 shrink-0">ACTIVA</span>` : ""}
+                </div>
+                <input type="text" value="${(el.subtitle || "").replace(/"/g, '&quot;')}" placeholder="Agregar subtítulo o período..." class="el-sub-input bg-transparent hover:bg-[#090e1a] focus:bg-[#090e1a] border border-transparent focus:border-electoral rounded-lg px-2 py-0.5 text-xs text-slate-400 w-full focus:outline-none">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center bg-[#090e1a] rounded-xl p-2.5 border border-white/5 text-xs">
+              <div>
+                <span class="text-[10px] text-slate-500 block">Artistas</span>
+                <strong class="text-white font-bold">${el.artists.length}</strong>
+              </div>
+              <div>
+                <span class="text-[10px] text-slate-500 block">Reprod.</span>
+                <strong class="text-spotify font-bold tabular-nums">${fmtNum(calc.totalPlays)}</strong>
+              </div>
+              <div>
+                <span class="text-[10px] text-slate-500 block">Bancas / Piso</span>
+                <strong class="text-electoral font-bold">${el.config.seats} / ${el.config.threshold}%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-borderSubtle">
+            <button class="btn-select-el px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${
+              isActive ? "bg-electoral/15 text-electoral border border-electoral/30 cursor-default" : "bg-electoral hover:bg-sky-300 text-slate-950"
+            }">
+              ${isActive ? "✓ Seleccionada" : "Cargar / Seleccionar"}
+            </button>
+
+            <div class="flex items-center gap-1.5">
+              <button class="btn-dup-el px-2.5 py-2 rounded-xl text-xs font-semibold bg-[#090e1a] hover:bg-white/10 border border-borderSubtle text-slate-300 transition" title="Duplicar elección">Duplicar</button>
+              <button class="btn-exp-el px-2.5 py-2 rounded-xl text-xs font-semibold bg-[#090e1a] hover:bg-white/10 border border-borderSubtle text-slate-300 transition" title="Exportar esta lista (.json)">Exportar</button>
+              <button class="btn-del-el px-2.5 py-2 rounded-xl text-xs font-semibold bg-[#090e1a] hover:bg-rose-500/20 border border-borderSubtle text-slate-400 hover:text-rose-400 transition ${appState.elections.length <= 1 ? "opacity-40 cursor-not-allowed" : ""}" title="Eliminar">✕</button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector(".el-name-input").addEventListener("change", (e) => {
+          if (e.target.value.trim()) {
+            el.name = e.target.value.trim();
+            saveState(); renderAll();
+            showToast("Nombre actualizado", "success");
+          }
+        });
+        card.querySelector(".el-sub-input").addEventListener("change", (e) => {
+          el.subtitle = e.target.value.trim();
+          saveState(); renderAll();
+        });
+        card.querySelector(".btn-select-el").addEventListener("click", () => {
+          if (!isActive) {
+            appState.activeElectionId = el.id;
+            highlightedBlockId = null;
+            coalitionIds.clear();
+            saveState(); renderAll();
+            showToast(`Elección "${el.name}" cargada`, "success");
+          }
+        });
+        card.querySelector(".btn-dup-el").addEventListener("click", () => {
+          const copy = JSON.parse(JSON.stringify(el));
+          copy.id = "el_" + Date.now();
+          copy.name = el.name + " (Copia)";
+          copy.createdAt = Date.now();
+          appState.elections.push(copy);
+          saveState(); renderAll();
+          showToast(`Duplicada como "${copy.name}"`, "success");
+        });
+        card.querySelector(".btn-exp-el").addEventListener("click", () => {
+          const safeName = el.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+          downloadJSON({ type: "wrapped_diputados_single_election", version: 3, election: el }, `eleccion-${safeName}.json`);
+          showToast(`Exportada "${el.name}"`, "success");
+        });
+        card.querySelector(".btn-del-el").addEventListener("click", () => {
+          if (appState.elections.length <= 1) return showToast("Debe existir al menos 1 elección", "error");
+          showConfirm("Eliminar Elección", `¿Seguro que querés eliminar "${el.name}"? Esta acción no se puede deshacer.`, () => {
+            appState.elections = appState.elections.filter(x => x.id !== el.id);
+            if (appState.activeElectionId === el.id) appState.activeElectionId = appState.elections[0].id;
+            saveState(); renderAll();
+            showToast(`"${el.name}" eliminada`, "info");
+          });
+        });
+
+        grid.appendChild(card);
       });
     }
 
     // ====================================================
-    // 11. RENDER GENERAL Y COALICIÓN
+    // 11. RENDER: SECCIÓN 4 (COMPARADOR DE ELECCIONES)
     // ====================================================
-    function updateCoalitionBar(calc) {
-      const box = document.getElementById("coalition-bar-container");
-      const dot = document.getElementById("coalition-dot");
-      const btn = document.getElementById("btn-toggle-coalition");
+    function renderComparePage() {
+      const selA = document.getElementById("compare-select-a");
+      const selB = document.getElementById("compare-select-b");
+      const warn = document.getElementById("compare-single-warning");
 
-      if (!coalitionMode) {
-        box.classList.add("hidden");
-        dot.className = "w-2 h-2 rounded-full bg-slate-500";
-        btn.classList.remove("border-electoral", "text-white", "bg-electoral/15");
+      warn.classList.toggle("hidden", appState.elections.length > 1);
+
+      // Asegurar IDs válidos
+      if (!appState.elections.some(e => e.id === compareIdA)) compareIdA = appState.elections[0].id;
+      if (!appState.elections.some(e => e.id === compareIdB)) {
+        compareIdB = appState.elections.length > 1 ? appState.elections[1].id : appState.elections[0].id;
+      }
+
+      selA.innerHTML = "";
+      selB.innerHTML = "";
+      appState.elections.forEach(e => {
+        selA.add(new Option(e.name, e.id, false, e.id === compareIdA));
+        selB.add(new Option(e.name, e.id, false, e.id === compareIdB));
+      });
+
+      const elA = appState.elections.find(e => e.id === compareIdA);
+      const elB = appState.elections.find(e => e.id === compareIdB);
+      if (!elA || !elB) return;
+
+      const calcA = calculateElection(elA);
+      const calcB = calculateElection(elB);
+
+      // Mini-hemiciclos
+      document.getElementById("mini-hemi-title-a").textContent = elA.name;
+      document.getElementById("mini-hemi-seats-a").textContent = `${calcA.totalSeats} bancas • Piso ${calcA.thresholdPct}%`;
+      renderHemicycleSVG(document.getElementById("mini-hemi-svg-a"), calcA, false);
+
+      document.getElementById("mini-hemi-title-b").textContent = elB.name;
+      document.getElementById("mini-hemi-seats-b").textContent = `${calcB.totalSeats} bancas • Piso ${calcB.thresholdPct}%`;
+      renderHemicycleSVG(document.getElementById("mini-hemi-svg-b"), calcB, false);
+
+      // Emparejamiento por nombre normalizado
+      const mapA = new Map();
+      calcA.all.forEach(a => mapA.set(normName(a.name), a));
+      const mapB = new Map();
+      calcB.all.forEach(b => mapB.set(normName(b.name), b));
+
+      const allKeys = new Set([...mapA.keys(), ...mapB.keys()]);
+      const rows = [];
+
+      allKeys.forEach(key => {
+        const a = mapA.get(key) || null;
+        const b = mapB.get(key) || null;
+        const playsA = a ? a.plays : 0, playsB = b ? b.plays : 0;
+        const pctA = a ? a.pctTotal : 0, pctB = b ? b.pctTotal : 0;
+        const seatsA = a ? a.seats : 0, seatsB = b ? b.seats : 0;
+
+        const dPlays = playsB - playsA;
+        const dPct = pctB - pctA;
+        const dSeats = seatsB - seatsA;
+
+        let status = "same";
+        if (!a && b) status = "new";
+        else if (a && !b) status = "out";
+        else if (dPlays > 0.001 || dSeats > 0) status = "up";
+        else if (dPlays < -0.001 || dSeats < 0) status = "down";
+
+        rows.push({
+          name: (b || a).name,
+          color: (b || a).color,
+          imageUrl: (b && b.imageUrl) || (a && a.imageUrl) || "",
+          inA: !!a, inB: !!b, status,
+          playsA, playsB, dPlays,
+          pctA, pctB, dPct,
+          seatsA, seatsB, dSeats
+        });
+      });
+
+      // KPIs Comparativos
+      const dTotalPlays = calcB.totalPlays - calcA.totalPlays;
+      const dTotalPct = calcA.totalPlays > 0 ? (dTotalPlays / calcA.totalPlays) * 100 : 0;
+      document.getElementById("cmp-kpi-plays").textContent = `${fmtNum(calcA.totalPlays)} → ${fmtNum(calcB.totalPlays)}`;
+      const diffEl = document.getElementById("cmp-kpi-plays-diff");
+      diffEl.textContent = `${dTotalPlays >= 0 ? "+" : ""}${fmtNum(dTotalPlays)} (${dTotalPct >= 0 ? "+" : ""}${dTotalPct.toFixed(1)}%)`;
+      diffEl.className = `text-xs font-bold mt-0.5 ${dTotalPlays >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+
+      document.getElementById("cmp-kpi-blocks").textContent = `${calcA.eligible.length} → ${calcB.eligible.length}`;
+      const matchedCount = rows.filter(r => r.inA && r.inB).length;
+      document.getElementById("cmp-kpi-blocks-sub").textContent = `${matchedCount} artistas coincidentes`;
+
+      const sortedByGain = [...rows].sort((x, y) => (y.dSeats - x.dSeats) || (y.dPlays - x.dPlays));
+      const winner = sortedByGain[0];
+      const loser = sortedByGain[sortedByGain.length - 1];
+
+      if (winner && (winner.dSeats > 0 || winner.dPlays > 0)) {
+        document.getElementById("cmp-kpi-winner").textContent = winner.name;
+        document.getElementById("cmp-kpi-winner-sub").textContent = `${winner.dSeats >= 0 ? "+" : ""}${winner.dSeats} bancas • ${winner.dPlays >= 0 ? "+" : ""}${fmtNum(winner.dPlays)} reprod.`;
+      } else {
+        document.getElementById("cmp-kpi-winner").textContent = "Sin subidas";
+        document.getElementById("cmp-kpi-winner-sub").textContent = "—";
+      }
+
+      if (loser && (loser.dSeats < 0 || loser.dPlays < 0)) {
+        document.getElementById("cmp-kpi-loser").textContent = loser.name;
+        document.getElementById("cmp-kpi-loser-sub").textContent = `${loser.dSeats} bancas • ${fmtNum(loser.dPlays)} reprod.`;
+      } else {
+        document.getElementById("cmp-kpi-loser").textContent = "Sin caídas";
+        document.getElementById("cmp-kpi-loser-sub").textContent = "—";
+      }
+
+      // Swing Chart
+      renderSwingChart(rows);
+
+      // Tabla Comparativa
+      let filtered = rows;
+      if (compareFilter === "matched") filtered = rows.filter(r => r.inA && r.inB);
+      else if (compareFilter === "up") filtered = rows.filter(r => r.status === "up");
+      else if (compareFilter === "down") filtered = rows.filter(r => r.status === "down");
+      else if (compareFilter === "new") filtered = rows.filter(r => r.status === "new");
+      else if (compareFilter === "out") filtered = rows.filter(r => r.status === "out");
+
+      filtered.sort((x, y) => Math.abs(y.dSeats) - Math.abs(x.dSeats) || Math.abs(y.dPlays) - Math.abs(x.dPlays));
+
+      const tbody = document.getElementById("tbody-compare");
+      tbody.innerHTML = "";
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Sin artistas en este filtro.</td></tr>`;
         return;
       }
-      box.classList.remove("hidden");
-      dot.className = "w-2 h-2 rounded-full bg-spotify animate-pulse";
-      btn.classList.add("border-electoral", "text-white", "bg-electoral/15");
 
-      const coalSeats = calc.eligible.filter(p => coalitionIds.has(p.id)).reduce((s, p) => s + p.seats, 0);
-      const pct = Math.min(100, (coalSeats / calc.totalSeats) * 100);
-      document.getElementById("coalition-seats-count").textContent = `${coalSeats} / ${calc.totalSeats} (${pct.toFixed(1)}%)`;
-      document.getElementById("coalition-progress-fill").style.width = `${pct}%`;
-      document.getElementById("bar-quorum-label").textContent = calc.quorum;
-      document.getElementById("bar-twothirds-label").textContent = calc.twoThirds;
-      document.getElementById("bar-total-label").textContent = calc.totalSeats;
+      filtered.forEach(r => {
+        const badgeMap = {
+          new: `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-electoral/15 text-electoral border border-electoral/30">NUEVO</span>`,
+          out: `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700 text-slate-300">SALIÓ</span>`,
+          up: `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400">SUBIÓ</span>`,
+          down: `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400">BAJÓ</span>`,
+          same: `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-400">IGUAL</span>`
+        };
 
-      const badge = document.getElementById("coalition-status-badge");
-      if (coalSeats >= calc.twoThirds) {
-        badge.textContent = "MAYORÍA ESPECIAL (2/3)";
-        badge.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
-      } else if (coalSeats >= calc.quorum) {
-        badge.textContent = "CON QUÓRUM";
-        badge.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-spotify/20 text-spotify border border-spotify/40";
-      } else {
-        badge.textContent = `SIN QUÓRUM (Faltan ${calc.quorum - coalSeats})`;
-        badge.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300";
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-white/[0.02] transition";
+        tr.innerHTML = `
+          <td class="py-2.5 px-4">
+            <div class="flex items-center gap-2.5">
+              ${renderAvatarHTML(r, "w-7 h-7 text-[10px]")}
+              <span class="font-bold text-white truncate max-w-[160px]">${r.name}</span>
+            </div>
+          </td>
+          <td class="py-2.5 px-4 text-center">${badgeMap[r.status]}</td>
+          <td class="py-2.5 px-4 text-right text-slate-300 tabular-nums">${fmtNum(r.playsA)} → ${fmtNum(r.playsB)}</td>
+          <td class="py-2.5 px-4 text-right font-bold tabular-nums ${r.dPlays > 0 ? "text-emerald-400" : r.dPlays < 0 ? "text-rose-400" : "text-slate-500"}">
+            ${r.dPlays > 0 ? "+" : ""}${fmtNum(r.dPlays)}
+          </td>
+          <td class="py-2.5 px-4 text-right text-slate-300 tabular-nums">${fmtPct(r.pctA)} → ${fmtPct(r.pctB)}</td>
+          <td class="py-2.5 px-4 text-right font-bold tabular-nums ${r.dPct > 0.01 ? "text-emerald-400" : r.dPct < -0.01 ? "text-rose-400" : "text-slate-500"}">
+            ${r.dPct > 0 ? "+" : ""}${r.dPct.toFixed(2).replace(".", ",")} pp
+          </td>
+          <td class="py-2.5 px-4 text-right text-slate-300 tabular-nums">${r.seatsA} → ${r.seatsB}</td>
+          <td class="py-2.5 px-4 text-right font-black tabular-nums ${r.dSeats > 0 ? "text-emerald-400" : r.dSeats < 0 ? "text-rose-400" : "text-slate-500"}">
+            ${r.dSeats > 0 ? "+" : ""}${r.dSeats}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderSwingChart(rows) {
+      const box = document.getElementById("swing-chart-container");
+      box.innerHTML = "";
+
+      const getVal = r => swingMetric === "seats" ? r.dSeats : swingMetric === "pp" ? r.dPct : r.dPlays;
+      const nonZero = rows.filter(r => Math.abs(getVal(r)) > 0.001).sort((a, b) => getVal(b) - getVal(a));
+
+      if (!nonZero.length) {
+        box.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">No hay variaciones en esta métrica entre las elecciones seleccionadas.</div>`;
+        return;
       }
+
+      const maxAbs = Math.max(...nonZero.map(r => Math.abs(getVal(r))), 1);
+
+      nonZero.slice(0, 14).forEach(r => {
+        const val = getVal(r);
+        const pctWidth = Math.min(100, (Math.abs(val) / maxAbs) * 100);
+        const label = swingMetric === "seats"
+          ? `${val > 0 ? "+" : ""}${val}`
+          : swingMetric === "pp"
+            ? `${val > 0 ? "+" : ""}${val.toFixed(1)} pp`
+            : `${val > 0 ? "+" : ""}${fmtNum(val)}`;
+
+        const row = document.createElement("div");
+        row.className = "grid grid-cols-12 items-center gap-2 text-xs";
+        row.innerHTML = `
+          <div class="col-span-4 sm:col-span-3 truncate font-semibold text-slate-200 text-right pr-2">${r.name}</div>
+          <div class="col-span-6 sm:col-span-7 grid grid-cols-2 items-center h-6 bg-[#090e1a] rounded-lg overflow-hidden border border-white/5">
+            <div class="flex justify-end h-full border-r border-white/20">
+              ${val < 0 ? `<div class="h-full bg-rose-500/80 rounded-l-md transition-all duration-300" style="width:${pctWidth}%"></div>` : ""}
+            </div>
+            <div class="flex justify-start h-full">
+              ${val > 0 ? `<div class="h-full bg-emerald-500/80 rounded-r-md transition-all duration-300" style="width:${pctWidth}%"></div>` : ""}
+            </div>
+          </div>
+          <div class="col-span-2 font-bold tabular-nums ${val > 0 ? "text-emerald-400" : "text-rose-400"}">${label}</div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    // ====================================================
+    // 12. RENDER GLOBAL Y NAVEGACIÓN
+    // ====================================================
+    function syncSidebarAndTopbar() {
+      const el = getActiveElection();
+      const sel = document.getElementById("sidebar-election-select");
+      sel.innerHTML = "";
+      appState.elections.forEach(e => sel.add(new Option(e.name, e.id, false, e.id === el.id)));
+
+      document.getElementById("sidebar-elections-count").textContent = `${appState.elections.length} ${appState.elections.length === 1 ? "guardada" : "guardadas"}`;
+      document.getElementById("sidebar-active-subtitle").textContent = el.subtitle || `${el.artists.length} artistas • ${el.config.seats} bancas`;
+      document.getElementById("topbar-election-name").textContent = el.name;
+      document.getElementById("topbar-election-sub").textContent = el.subtitle || `${el.artists.length} artistas • Piso ${el.config.threshold}%`;
     }
 
     function renderAll() {
-      const calc = calculateParliament();
-      lastCalc = calc;
+      syncSidebarAndTopbar();
+      renderDashboard();
+      renderEditorPage();
+      renderElectionsPage();
+      renderComparePage();
+    }
 
-      // KPIs
-      document.getElementById("kpi-total-votes").textContent = fmtNum(calc.totalVotes);
-      document.getElementById("kpi-blocks-in").textContent = calc.eligible.length;
-      document.getElementById("kpi-blocks-total").textContent = `/ ${artists.length}`;
-      document.getElementById("kpi-threshold").textContent = fmtPct(calc.thresholdPct);
-      document.getElementById("kpi-quorum").textContent = calc.quorum;
-      document.getElementById("kpi-rep-pct").textContent = fmtPct(calc.repPct);
-      document.getElementById("kpi-wasted-pct").textContent = `${fmtPct(calc.wastedPct)} bajo piso`;
-      document.getElementById("badge-system").textContent = config.system === "dhondt" ? "D'Hondt" : "Hare (Resto Mayor)";
+    function switchSection(section) {
+      activeSection = section;
+      const titles = {
+        dashboard: "Cámara y Resultados",
+        editor: "Editor de Lista",
+        elections: "Elecciones / Resultados",
+        compare: "Comparar Elecciones"
+      };
+      document.getElementById("topbar-section-badge").textContent = titles[section] || "";
 
-      updateCoalitionBar(calc);
-      renderHemicycle(calc);
-      renderResultsBars(calc);
-      renderComparison(calc);
-      renderEditorTable(calc);
+      document.querySelectorAll(".page-section").forEach(p => p.classList.toggle("hidden", p.id !== `page-${section}`));
+      document.querySelectorAll(".sidebar-nav-btn").forEach(b => {
+        const act = b.dataset.section === section;
+        b.className = act
+          ? "sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition bg-electoral/15 text-electoral border border-electoral/30"
+          : "sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-white/5 border border-transparent";
+      });
+      closeMobileDrawer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openMobileDrawer() {
+      document.getElementById("main-sidebar").classList.remove("-translate-x-full");
+      document.getElementById("mobile-sidebar-backdrop").classList.remove("hidden");
+    }
+    function closeMobileDrawer() {
+      document.getElementById("main-sidebar").classList.add("-translate-x-full");
+      document.getElementById("mobile-sidebar-backdrop").classList.add("hidden");
     }
 
     // ====================================================
-    // 12. EXPORTAR HEMICICLO (PNG / SVG)
+    // 13. EXPORTAR HEMICICLO (PNG / SVG)
     // ====================================================
     function getExportableSVGString() {
       const clone = document.getElementById("hemicycle-svg").cloneNode(true);
       clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-      clone.setAttribute("width", "1200");
-      clone.setAttribute("height", "660");
+      clone.setAttribute("width", "1200"); clone.setAttribute("height", "660");
       const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      bg.setAttribute("width", "100%");
-      bg.setAttribute("height", "100%");
-      bg.setAttribute("fill", "#0b1120");
+      bg.setAttribute("width", "100%"); bg.setAttribute("height", "100%"); bg.setAttribute("fill", "#090e1a");
       clone.insertBefore(bg, clone.firstChild);
       return new XMLSerializer().serializeToString(clone);
     }
@@ -1727,7 +2324,7 @@
       const blob = new Blob([getExportableSVGString()], { type: "image/svg+xml;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url; a.download = "camara-diputados-wrapped.svg"; a.click();
+      a.href = url; a.download = `hemiciclo-${getActiveElection().name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.svg`; a.click();
       URL.revokeObjectURL(url);
       showToast("Hemiciclo exportado en SVG", "success");
     }
@@ -1740,51 +2337,96 @@
         const canvas = document.createElement("canvas");
         canvas.width = 1200; canvas.height = 660;
         const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#0b1120"; ctx.fillRect(0, 0, 1200, 660);
+        ctx.fillStyle = "#090e1a"; ctx.fillRect(0, 0, 1200, 660);
         ctx.drawImage(img, 0, 0, 1200, 660);
         URL.revokeObjectURL(url);
         const a = document.createElement("a");
-        a.download = "camara-diputados-wrapped.png"; a.href = canvas.toDataURL("image/png"); a.click();
+        a.download = `hemiciclo-${getActiveElection().name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
+        a.href = canvas.toDataURL("image/png"); a.click();
         showToast("Hemiciclo exportado en PNG", "success");
       };
       img.src = url;
     }
 
     // ====================================================
-    // 13. EVENTOS Y ARRANQUE
+    // 14. EVENTOS Y ARRANQUE
     // ====================================================
     function bindEvents() {
-      // Navegación por pestañas
-      document.querySelectorAll(".nav-tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeView = btn.dataset.view;
-          document.querySelectorAll(".nav-tab-btn").forEach(b => {
-            const isAct = b.dataset.view === activeView;
-            b.className = isAct
-              ? "nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition bg-electoral/15 text-electoral border border-electoral/30"
-              : "nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-white/5 border border-transparent";
-          });
-          document.querySelectorAll(".view-section").forEach(sec => {
-            if (activeView === "all") sec.classList.remove("hidden");
-            else sec.classList.toggle("hidden", sec.id !== `sec-${activeView}`);
-          });
+      // Sidebar & Drawer
+      document.getElementById("btn-open-drawer").addEventListener("click", openMobileDrawer);
+      document.getElementById("btn-close-drawer").addEventListener("click", closeMobileDrawer);
+      document.getElementById("mobile-sidebar-backdrop").addEventListener("click", closeMobileDrawer);
+
+      document.querySelectorAll(".sidebar-nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchSection(btn.dataset.section));
+      });
+
+      document.getElementById("sidebar-election-select").addEventListener("change", (e) => {
+        appState.activeElectionId = e.target.value;
+        highlightedBlockId = null;
+        coalitionIds.clear();
+        saveState(); renderAll();
+        showToast(`Cargada "${getActiveElection().name}"`, "info");
+      });
+
+      // Backup General (Exportar Todo / Cargar Todo / Factory Reset)
+      document.getElementById("btn-export-all-json").addEventListener("click", () => {
+        downloadJSON({ type: "wrapped_diputados_full_backup", version: 3, exportedAt: Date.now(), data: appState }, `diputados-wrapped-backup-completo.json`);
+        showToast("Backup completo exportado (.json)", "success");
+      });
+
+      const fileAll = document.getElementById("input-import-all-file");
+      document.getElementById("btn-import-all-json").addEventListener("click", () => fileAll.click());
+      fileAll.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const payload = parsed.data || parsed;
+            if (!payload || !Array.isArray(payload.elections) || payload.elections.length === 0) {
+              return showToast("Archivo JSON inválido para backup general", "error");
+            }
+            showConfirm("Cargar Backup Completo", `Esto reemplazará todas tus elecciones actuales por las ${payload.elections.length} elecciones del archivo. ¿Continuar?`, () => {
+              appState = payload;
+              if (!appState.elections.some(x => x.id === appState.activeElectionId)) {
+                appState.activeElectionId = appState.elections[0].id;
+              }
+              highlightedBlockId = null; coalitionIds.clear();
+              saveState(); renderAll();
+              showToast("Datos generales restaurados con éxito", "success");
+            });
+          } catch (err) {
+            showToast("Error al leer el archivo JSON", "error");
+          } finally {
+            fileAll.value = "";
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("btn-factory-reset").addEventListener("click", () => {
+        showConfirm("Restaurar de Fábrica", "¿Borrar todas las elecciones y volver al Top 20 original de Wrapped 2026?", () => {
+          appState = createDefaultState();
+          highlightedBlockId = null; coalitionIds.clear();
+          saveState(); renderAll();
+          showToast("Aplicación restaurada de fábrica", "success");
         });
       });
 
       // Spotify
       document.getElementById("btn-spotify-connect").addEventListener("click", startSpotifyLogin);
       document.getElementById("btn-load-photos").addEventListener("click", loadAllSpotifyPhotos);
-
-      // Token manual
       document.getElementById("btn-manual-token").addEventListener("click", () => {
         document.getElementById("input-manual-token").value = spotifyToken || "";
         document.getElementById("modal-manual-token").classList.remove("hidden");
       });
       document.getElementById("btn-save-manual-token").addEventListener("click", () => {
-        const val = document.getElementById("input-manual-token").value.trim();
-        if (val) {
-          spotifyToken = val;
-          sessionStorage.setItem("spotify_access_token", val);
+        const v = document.getElementById("input-manual-token").value.trim();
+        if (v) {
+          spotifyToken = v;
+          sessionStorage.setItem("spotify_access_token", v);
           updateSpotifyUI();
           document.getElementById("modal-manual-token").classList.add("hidden");
           showToast("Token guardado", "success");
@@ -1798,48 +2440,35 @@
         showToast("Token eliminado", "info");
       });
 
-      // Piso electoral
-      const rThr = document.getElementById("input-threshold");
-      const nThr = document.getElementById("input-threshold-num");
-      rThr.value = config.threshold; nThr.value = config.threshold;
-      rThr.addEventListener("input", (e) => { config.threshold = parseFloat(e.target.value); nThr.value = config.threshold; saveState(); renderAll(); });
-      nThr.addEventListener("input", (e) => { config.threshold = Math.max(0, Math.min(10, parseFloat(e.target.value) || 0)); rThr.value = config.threshold; saveState(); renderAll(); });
-
-      // Total bancas
-      const inSeats = document.getElementById("input-seats");
-      inSeats.value = config.totalSeats;
-      const updatePresets = () => {
-        document.querySelectorAll(".seat-preset-btn").forEach(b => {
-          const act = parseInt(b.dataset.seats, 10) === config.totalSeats;
-          b.className = act
-            ? "seat-preset-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-electoral/20 border border-electoral text-white transition"
-            : "seat-preset-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-[#0b1120] border border-borderSubtle text-slate-300 hover:border-electoral hover:text-white transition";
-        });
-      };
-      updatePresets();
-      inSeats.addEventListener("input", (e) => { config.totalSeats = Math.max(10, Math.min(500, parseInt(e.target.value, 10) || 100)); updatePresets(); saveState(); renderAll(); });
-      document.querySelectorAll(".seat-preset-btn").forEach(b => {
-        b.addEventListener("click", () => { config.totalSeats = parseInt(b.dataset.seats, 10); inSeats.value = config.totalSeats; updatePresets(); saveState(); renderAll(); });
+      // Reglas Electorales
+      document.getElementById("input-threshold").addEventListener("input", (e) => {
+        getActiveElection().config.threshold = parseFloat(e.target.value);
+        saveState(); renderAll();
       });
+      document.getElementById("input-threshold-num").addEventListener("input", (e) => {
+        getActiveElection().config.threshold = Math.max(0, Math.min(10, parseFloat(e.target.value) || 0));
+        saveState(); renderAll();
+      });
+      document.getElementById("input-seats").addEventListener("input", (e) => {
+        getActiveElection().config.seats = Math.max(10, Math.min(500, parseInt(e.target.value, 10) || 120));
+        saveState(); renderAll();
+      });
+      document.querySelectorAll(".seat-preset-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          getActiveElection().config.seats = parseInt(b.dataset.seats, 10);
+          saveState(); renderAll();
+        });
+      });
+      document.getElementById("btn-sys-dhondt").addEventListener("click", () => { getActiveElection().config.method = "dhondt"; saveState(); renderAll(); });
+      document.getElementById("btn-sys-hare").addEventListener("click", () => { getActiveElection().config.method = "hare"; saveState(); renderAll(); });
 
-      // Sistema D'Hondt / Hare
-      const bDh = document.getElementById("btn-sys-dhondt");
-      const bHa = document.getElementById("btn-sys-hare");
-      const updateSys = () => {
-        bDh.className = config.system === "dhondt" ? "px-3 py-2 rounded-xl text-xs font-bold bg-electoral text-slate-950 border border-electoral transition" : "px-3 py-2 rounded-xl text-xs font-bold bg-[#0b1120] text-slate-300 border border-borderSubtle hover:text-white transition";
-        bHa.className = config.system === "hare" ? "px-3 py-2 rounded-xl text-xs font-bold bg-electoral text-slate-950 border border-electoral transition" : "px-3 py-2 rounded-xl text-xs font-bold bg-[#0b1120] text-slate-300 border border-borderSubtle hover:text-white transition";
-      };
-      updateSys();
-      bDh.addEventListener("click", () => { config.system = "dhondt"; updateSys(); saveState(); renderAll(); });
-      bHa.addEventListener("click", () => { config.system = "hare"; updateSys(); saveState(); renderAll(); });
-
-      // Coalición y Exportar
-      document.getElementById("btn-toggle-coalition").addEventListener("click", () => { coalitionMode = !coalitionMode; highlightedBlockId = null; renderAll(); });
-      document.getElementById("btn-clear-coalition").addEventListener("click", () => { coalitionIds.clear(); renderAll(); });
+      // Coalición y Exportar SVG/PNG
+      document.getElementById("btn-toggle-coalition").addEventListener("click", () => { coalitionMode = !coalitionMode; highlightedBlockId = null; renderDashboard(); });
+      document.getElementById("btn-clear-coalition").addEventListener("click", () => { coalitionIds.clear(); renderDashboard(); });
       document.getElementById("btn-export-svg").addEventListener("click", exportSVG);
       document.getElementById("btn-export-png").addEventListener("click", exportPNG);
 
-      // Filtros / Escalas de Resultados por Agrupación
+      // Filtros / Escalas de Barras
       document.querySelectorAll(".res-filter-btn").forEach(b => {
         b.addEventListener("click", () => {
           resultsFilter = b.dataset.filter;
@@ -1851,7 +2480,6 @@
           renderResultsBars(lastCalc);
         });
       });
-
       document.querySelectorAll(".res-scale-btn").forEach(b => {
         b.addEventListener("click", () => {
           resultsScale = b.dataset.scale;
@@ -1863,7 +2491,6 @@
           renderResultsBars(lastCalc);
         });
       });
-
       document.querySelectorAll(".res-base-btn").forEach(b => {
         b.addEventListener("click", () => {
           resultsBase = b.dataset.base;
@@ -1877,58 +2504,134 @@
       });
 
       // Switch Dona
-      const dVotes = document.getElementById("donut-mode-votes");
-      const dSeats = document.getElementById("donut-mode-seats");
-      dVotes.addEventListener("click", () => {
+      const dV = document.getElementById("donut-mode-votes"), dS = document.getElementById("donut-mode-seats");
+      dV.addEventListener("click", () => {
         donutMode = "votes";
-        dVotes.className = "px-2.5 py-1 rounded-md font-bold bg-electoral/20 text-electoral transition";
-        dSeats.className = "px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white transition";
+        dV.className = "px-2.5 py-1 rounded-md font-bold bg-electoral/20 text-electoral transition";
+        dS.className = "px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white transition";
         renderDonut(lastCalc);
       });
-      dSeats.addEventListener("click", () => {
+      dS.addEventListener("click", () => {
         donutMode = "seats";
-        dSeats.className = "px-2.5 py-1 rounded-md font-bold bg-electoral/20 text-electoral transition";
-        dVotes.className = "px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white transition";
+        dS.className = "px-2.5 py-1 rounded-md font-bold bg-electoral/20 text-electoral transition";
+        dV.className = "px-2.5 py-1 rounded-md font-semibold text-slate-400 hover:text-white transition";
         renderDonut(lastCalc);
       });
 
-      // Ordenar y Restaurar
-      document.getElementById("btn-sort-votes").addEventListener("click", () => {
-        artists.sort((a, b) => (parseFloat(b.votes) || 0) - (parseFloat(a.votes) || 0));
-        saveState(); renderAll(); showToast("Ordenado de mayor a menor", "info");
+      // Editor de Lista
+      document.getElementById("form-quick-add").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("quick-name").value.trim();
+        const plays = parseFloat(document.getElementById("quick-plays").value) || 0;
+        if (!name) return;
+        const el = getActiveElection();
+        el.artists.push({ id: "a_" + Date.now(), name, plays, color: PALETTE_24[el.artists.length % PALETTE_24.length], imageUrl: "" });
+        document.getElementById("quick-name").value = "";
+        saveState(); renderAll();
+        showToast(`"${name}" sumado a ${el.name}`, "success");
+      });
+      document.getElementById("btn-editor-spotify-search").addEventListener("click", () => searchSpotifyInEditor(document.getElementById("editor-spotify-search").value));
+      document.getElementById("editor-spotify-search").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); searchSpotifyInEditor(e.target.value); } });
+      document.getElementById("btn-sort-plays").addEventListener("click", () => {
+        getActiveElection().artists.sort((a, b) => (parseFloat(b.plays) || 0) - (parseFloat(a.plays) || 0));
+        saveState(); renderAll();
+        showToast("Lista ordenada de mayor a menor", "info");
       });
 
-      document.getElementById("btn-reset-defaults").addEventListener("click", () => {
-        showConfirm("Restaurar Top 20 original", "¿Volver a los 20 artistas originales de tu Wrapped y piso del 2%?", () => {
-          artists = JSON.parse(JSON.stringify(DEFAULT_ARTISTS));
-          config = { threshold: 2.0, totalSeats: 100, system: "dhondt" };
-          rThr.value = 2; nThr.value = 2; inSeats.value = 100;
-          highlightedBlockId = null; coalitionIds.clear();
-          updatePresets(); updateSys(); saveState(); renderAll();
-          showToast("Datos originales restaurados", "success");
+      // Gestor de Elecciones (Nueva + Importar Individual)
+      document.getElementById("btn-open-new-election").addEventListener("click", () => {
+        document.getElementById("modal-new-election").classList.remove("hidden");
+      });
+      document.getElementById("form-new-election").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("new-el-name").value.trim();
+        const subtitle = document.getElementById("new-el-sub").value.trim();
+        const seats = Math.max(10, Math.min(500, parseInt(document.getElementById("new-el-seats").value, 10) || 120));
+        const threshold = Math.max(0, Math.min(10, parseFloat(document.getElementById("new-el-threshold").value) || 2));
+        const tpl = document.getElementById("new-el-template").value;
+        if (!name) return;
+
+        let newArtists = [];
+        const cur = getActiveElection();
+        if (tpl === "copy-same") newArtists = JSON.parse(JSON.stringify(cur.artists));
+        else if (tpl === "copy-zero") newArtists = cur.artists.map(a => ({ ...a, plays: 0 }));
+
+        const newEl = {
+          id: "el_" + Date.now(),
+          name, subtitle, createdAt: Date.now(),
+          config: { seats, threshold, method: cur.config.method || "dhondt" },
+          artists: newArtists
+        };
+        appState.elections.push(newEl);
+        appState.activeElectionId = newEl.id;
+        saveState(); renderAll();
+        document.getElementById("form-new-election").reset();
+        document.getElementById("modal-new-election").classList.add("hidden");
+        showToast(`Elección "${name}" creada y activada`, "success");
+      });
+
+      const fileSingle = document.getElementById("input-import-single-file");
+      document.getElementById("btn-import-single-election").addEventListener("click", () => fileSingle.click());
+      fileSingle.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const imported = parsed.election || parsed;
+            if (!imported || !imported.name || !Array.isArray(imported.artists)) {
+              return showToast("Archivo JSON inválido para una elección individual", "error");
+            }
+            imported.id = "el_" + Date.now();
+            imported.config = imported.config || { seats: 120, threshold: 2, method: "dhondt" };
+            appState.elections.push(imported);
+            appState.activeElectionId = imported.id;
+            saveState(); renderAll();
+            showToast(`Elección "${imported.name}" importada y activada`, "success");
+          } catch (err) {
+            showToast("Error al leer el archivo JSON", "error");
+          } finally {
+            fileSingle.value = "";
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Comparador
+      document.getElementById("compare-select-a").addEventListener("change", (e) => { compareIdA = e.target.value; renderComparePage(); });
+      document.getElementById("compare-select-b").addEventListener("change", (e) => { compareIdB = e.target.value; renderComparePage(); });
+      document.getElementById("btn-swap-compare").addEventListener("click", () => {
+        [compareIdA, compareIdB] = [compareIdB, compareIdA];
+        renderComparePage();
+      });
+      document.getElementById("btn-go-create-election").addEventListener("click", () => switchSection("elections"));
+
+      document.querySelectorAll(".swing-metric-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          swingMetric = b.dataset.metric;
+          document.querySelectorAll(".swing-metric-btn").forEach(x => {
+            x.className = x.dataset.metric === swingMetric
+              ? "swing-metric-btn px-3 py-1 rounded-lg font-bold bg-electoral/20 text-electoral transition"
+              : "swing-metric-btn px-3 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition";
+          });
+          renderComparePage();
         });
       });
 
-      // Modal Agregar Artista
-      const openAdd = () => document.getElementById("modal-add-artist").classList.remove("hidden");
-      document.getElementById("btn-open-add-modal").addEventListener("click", openAdd);
-      document.getElementById("btn-editor-add").addEventListener("click", openAdd);
-      document.getElementById("btn-do-spotify-search").addEventListener("click", () => searchSpotifyArtists(document.getElementById("spotify-artist-search-input").value));
-      document.getElementById("spotify-artist-search-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); searchSpotifyArtists(e.target.value); } });
-
-      document.getElementById("form-add-manual").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const name = document.getElementById("manual-name").value.trim();
-        const votes = parseFloat(document.getElementById("manual-votes").value) || 0;
-        if (!name) return;
-        const color = PALETTE_24[Math.floor(Math.random() * PALETTE_24.length)];
-        artists.push({ id: "a_" + Date.now(), name, votes, color });
-        saveState(); renderAll();
-        document.getElementById("manual-name").value = "";
-        document.getElementById("modal-add-artist").classList.add("hidden");
-        showToast(`"${name}" agregado`, "success");
+      document.querySelectorAll(".cmp-filter-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          compareFilter = b.dataset.filter;
+          document.querySelectorAll(".cmp-filter-btn").forEach(x => {
+            x.className = x.dataset.filter === compareFilter
+              ? "cmp-filter-btn px-2.5 py-1 rounded-lg font-bold bg-electoral/20 text-electoral"
+              : "cmp-filter-btn px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white";
+          });
+          renderComparePage();
+        });
       });
 
+      // Cerrar modales genéricos
       document.querySelectorAll(".close-modal").forEach(b => b.addEventListener("click", () => b.closest(".fixed").classList.add("hidden")));
     }
 
